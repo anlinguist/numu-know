@@ -38,7 +38,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GLOBALHOST_RELEASE_WIF_PROVIDER }}
           service_account: ${{ vars.GLOBALHOST_RELEASE_SA }}
-      - uses: anlinguist/globalhost/packages/action@7dfe2b792dc3bfd7d1889ad2a3b8e64b497f83cf # globalhost main (#67 protected paths)
+      - uses: anlinguist/globalhost/packages/action@5db15bd0258f4d4b1e0247462a54db61a6fb1b45 # globalhost main (#68 every commit checked)
         with:
           step: observe
         env:
