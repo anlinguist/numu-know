@@ -38,7 +38,7 @@ jobs:
       # No dependency cache: PR runs must not write caches that main-branch jobs restore.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 20 # matches the Dockerfile's node:20-alpine
+          node-version: 24.23.0 # matches the Dockerfile's pinned node:24.23.0-alpine
           package-manager-cache: false
       - name: Load previewEnv and routes from factory.yaml
         # Only NEXT_PUBLIC_* names with single-line values, and plain path routes, reach GITHUB_ENV.
