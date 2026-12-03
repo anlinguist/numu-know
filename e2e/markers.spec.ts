@@ -58,6 +58,11 @@ test.describe("mobile menu markers", () => {
     await page.getByRole("button", { name: "Open navigation" }).click();
     const dialog = page.getByRole("dialog", { name: "Navigation" });
     await expect(dialog).toBeVisible();
+    // Wait for the slide-in transition to finish before measuring.
+    await expect
+      .poll(() => dialog.evaluate((el) => Math.round(el.getBoundingClientRect().right)))
+      .toBeLessThanOrEqual(MOBILE.width);
+    await expect.poll(() => dialog.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
     expect(await leftStripes(page)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(MOBILE.width);
 
