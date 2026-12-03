@@ -1,5 +1,7 @@
-export default function MainLogo() {
+import Link from 'next/link';
+
+export default function MainLogo({ className }: { className?: string }) {
     return (
-        <div id="site-title">Numu-Know</div>
+        <Link href="/" id="site-title" className={className}>Numu-Know</Link>
     );
 }
