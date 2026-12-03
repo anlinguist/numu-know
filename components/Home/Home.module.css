@@ -1,12 +1,11 @@
-/* One accent for the whole page: clay-7 in light mode, clay-4 in dark mode (both >= 4.5:1 contrast). */
+/* The accent (--app-accent, app/base.css) is clay-7 in light mode and clay-4 in dark mode (both >= 4.5:1 contrast). */
 .page {
-    --home-accent: light-dark(var(--mantine-color-clay-7), var(--mantine-color-clay-4));
     padding-top: var(--mantine-spacing-xl);
     padding-bottom: var(--mantine-spacing-xl);
 }
 
 .eyebrow {
-    color: var(--home-accent);
+    color: var(--app-accent);
     font-size: var(--mantine-font-size-sm);
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -39,7 +38,7 @@
     height: 4px;
     margin: var(--mantine-spacing-md) auto;
     border-radius: var(--mantine-radius-xl);
-    background-color: var(--home-accent);
+    background-color: var(--app-accent);
 }
 
 .heroIntro {
@@ -128,8 +127,8 @@
 }
 
 .storyword:hover {
-    color: var(--home-accent);
-    text-decoration-color: var(--home-accent);
+    color: var(--app-accent);
+    text-decoration-color: var(--app-accent);
 }
 
 .storyword:first-child {
@@ -161,7 +160,7 @@
 }
 
 .welcomeabout a {
-    color: var(--home-accent);
+    color: var(--app-accent);
 }
 
 .designedby {
