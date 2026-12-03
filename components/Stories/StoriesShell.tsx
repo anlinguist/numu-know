@@ -103,9 +103,10 @@ export default function StoriesShell({ children, fixture = null }: { children: R
     // The user the latest metadata load is for; results for any other user are ignored.
     const activeUser = useRef(user);
 
+    // (Not short-circuited for test fixtures: it only runs after an admin save, which fixture mode can't make.)
     const loadMetadata = useCallback(
-        () => fixture ? Promise.resolve() : fetchMetadata(user, settersWhile({ setDocumentList, setDraftsList, setIsAdmin, setNowLoading }, () => activeUser.current === user)),
-        [user, fixture]
+        () => fetchMetadata(user, settersWhile({ setDocumentList, setDraftsList, setIsAdmin, setNowLoading }, () => activeUser.current === user)),
+        [user]
     );
 
     useEffect(() => {
