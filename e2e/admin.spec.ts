@@ -144,6 +144,11 @@ for (const vp of [DESKTOP, MOBILE]) {
       expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width);
       expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      // No clipped button labels.
+      const clipped = await dialog.locator(".mantine-Button-label").evaluateAll((els) =>
+        els.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+      );
+      expect(clipped).toEqual([]);
     });
   });
 }
