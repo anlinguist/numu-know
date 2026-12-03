@@ -22,6 +22,7 @@ import { doc, getDoc } from '@firebase/firestore';
 import { updateUserPreferences } from '@/app/actions/story-actions';
 import { showError } from '@/lib/notifications';
 
+import { HomeIcon, LearnIcon, StoriesIcon } from '@/components/Icons/Icons';
 import classes from './Navigation.module.css';
 
 // Nothing to subscribe to: this only tells the server render and hydration (false)
@@ -29,9 +30,9 @@ import classes from './Navigation.module.css';
 const subscribeToNothing = () => () => {};
 
 const NAV_LINKS = [
-    { href: '/', label: 'Home' },
-    { href: '/learn', label: 'Learn' },
-    { href: '/stories', label: 'Stories' },
+    { href: '/', label: 'Home', Icon: HomeIcon },
+    { href: '/learn', label: 'Learn', Icon: LearnIcon },
+    { href: '/stories', label: 'Stories', Icon: StoriesIcon },
 ];
 
 const isActive = (pathname: string | null, href: string): boolean =>
@@ -188,7 +189,7 @@ function NavBar({ openLoginModal }: NavBarProps) {
             >
                 <nav aria-label="Main">
                     <ul className={classes.mobileList}>
-                        {NAV_LINKS.map(({ href, label }) => {
+                        {NAV_LINKS.map(({ href, label, Icon }) => {
                             const active = isActive(pathname, href);
                             return (
                                 <li key={href}>
@@ -198,6 +199,7 @@ function NavBar({ openLoginModal }: NavBarProps) {
                                         aria-current={active ? 'page' : undefined}
                                         onClick={closeDrawer}
                                     >
+                                        <Icon />
                                         {label}
                                     </Link>
                                 </li>

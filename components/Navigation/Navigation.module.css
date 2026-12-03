@@ -75,6 +75,7 @@
 .mobileLink {
     display: flex;
     align-items: center;
+    gap: var(--mantine-spacing-sm);
     min-height: 48px;
     padding: 0 var(--mantine-spacing-md);
     border-radius: var(--mantine-radius-md);
@@ -82,7 +83,6 @@
     color: var(--mantine-color-text);
     font-size: var(--mantine-font-size-lg);
     font-weight: 500;
-    border-left: 3px solid transparent;
 }
 
 .mobileLink:hover {
@@ -93,5 +93,4 @@
     background-color: var(--mantine-color-clay-light);
     color: var(--app-accent);
     font-weight: 600;
-    border-left-color: var(--app-accent);
 }
