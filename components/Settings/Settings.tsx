@@ -11,7 +11,7 @@ function Settings() {
                 <PageHeader eyebrow="Your account" title="Settings" />
                 <Card padding="xl">
                     <Stack gap="md" align="center">
-                        <Text size="lg" ta="center">Notification settings are in the account menu at the top right of every page.</Text>
+                        <Text size="lg" ta="center">Signed-in users can manage notification settings from the account menu at the top right of every page.</Text>
                     </Stack>
                 </Card>
             </Stack>
