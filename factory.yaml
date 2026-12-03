@@ -46,7 +46,7 @@ limits:
   maxConcurrentBuilders: 1
   perRunUsd: 4
   perRunMinutes: 45
-  dailyUsd: 20
+  dailyUsd: 30
 
 guardrails:
   loadBearing: ["proxy.ts", "lib/firebase*", "cloudbuild.yaml", "Dockerfile", "firestore.rules", "seed/seed-dev.mjs", ".github/preview-tools/**"]
