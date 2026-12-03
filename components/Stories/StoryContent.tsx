@@ -10,7 +10,7 @@ import { getStoryAudioUrl } from '@/app/actions/story-actions';
 import { useStories } from './StoriesContext';
 
 export default function StoryContentWrapper() {
-    const { isAdmin, user, setAudioUrl } = useStories();
+    const { isAdmin, user, setAudioUrl, fixture } = useStories();
     const [docContent, setDocContent] = useState<StoryContent | null>(null);
     const [docLoading, setDocLoading] = useState('loading'); // Start loading to prevent flash of empty state
     const [storyStatus, setStoryStatus] = useState<string>('');
@@ -60,6 +60,18 @@ export default function StoryContentWrapper() {
             return;
         }
 
+        if (fixture) {
+            // Browser-test fixtures (lib/e2e-fixtures.ts): no Firestore, no audio.
+            const story = fixture.stories[chosendoc];
+            setDocContent(story ? story.data : []);
+            setStoryStatus(story ? story.status : '');
+            setAudioUrl(null);
+            setAudioVisible(false);
+            loadedDocRef.current = chosendoc;
+            setDocLoading('notloading');
+            return;
+        }
+
         try {
             let storyContent = null;
             let status = '';
@@ -103,7 +115,7 @@ export default function StoryContentWrapper() {
         } finally {
             setDocLoading('notloading');
         }
-    }, [isAdmin, setAudioUrl]);
+    }, [isAdmin, setAudioUrl, fixture]);
 
     // Effect to load content
     useEffect(() => {

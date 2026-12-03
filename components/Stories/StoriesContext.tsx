@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
+import type { StoriesFixture } from '@/types/story';
 
 interface StoriesContextType {
     isAdmin: boolean;
@@ -11,6 +12,8 @@ interface StoriesContextType {
     nowloading: string;
     audioUrl: string | null;
     setAudioUrl: (url: string | null) => void;
+    /** Browser-test data in place of Firestore (lib/e2e-fixtures.ts); null in normal use. */
+    fixture: StoriesFixture | null;
 }
 
 const StoriesContext = createContext<StoriesContextType | undefined>(undefined);

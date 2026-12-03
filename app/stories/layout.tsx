@@ -12,11 +12,14 @@ export const metadata: Metadata = {
 };
 
 import StoriesShell from '@/components/Stories/StoriesShell';
+import { storiesFixture } from '@/lib/e2e-fixtures';
 
-export default function StoriesLayout({
+export default async function StoriesLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <StoriesShell>{children}</StoriesShell>;
+  // Always null in production; see lib/e2e-fixtures.ts.
+  const fixture = await storiesFixture();
+  return <StoriesShell fixture={fixture}>{children}</StoriesShell>;
 }

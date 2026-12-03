@@ -8,7 +8,7 @@ import { auth, fbfsdb } from "@/lib/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
 import type { User } from "firebase/auth";
 import { getDoc, doc } from 'firebase/firestore';
-import type { UserDocument, Highlights } from '@/types/story';
+import type { UserDocument, Highlights, StoriesFixture } from '@/types/story';
 import StoriesContext from './StoriesContext';
 import { useRouter, usePathname } from 'next/navigation';
 
@@ -70,12 +70,13 @@ async function fetchMetadata(user: User | null | undefined, set: MetadataSetters
     }
 }
 
-export default function StoriesShell({ children }: { children: React.ReactNode }) {
+export default function StoriesShell({ children, fixture = null }: { children: React.ReactNode; fixture?: StoriesFixture | null }) {
     const [user] = useAuthState(auth);
-    const [isAdmin, setIsAdmin] = useState(false);
-    const [nowloading, setNowLoading] = useState("loading");
-    const [documentList, setDocumentList] = useState<string[]>([]);
-    const [draftsList, setDraftsList] = useState<string[]>([]);
+    // With browser-test fixtures (lib/e2e-fixtures.ts) the metadata comes from the fixture, not Firestore.
+    const [isAdmin, setIsAdmin] = useState(fixture?.isAdmin ?? false);
+    const [nowloading, setNowLoading] = useState(fixture ? "notloading" : "loading");
+    const [documentList, setDocumentList] = useState<string[]>(fixture?.documentList ?? []);
+    const [draftsList, setDraftsList] = useState<string[]>(fixture?.draftsList ?? []);
     const [highlights, setHighlights] = useState<Highlights | false>(false);
     const [audioUrl, setAudioUrl] = useState<string | null>(null);
 
@@ -91,7 +92,7 @@ export default function StoriesShell({ children }: { children: React.ReactNode }
 
     // On sign-out, drop the previous user's admin view right away (adjusting state during render).
     const [metadataUser, setMetadataUser] = useState(user);
-    if (metadataUser !== user) {
+    if (!fixture && metadataUser !== user) {
         setMetadataUser(user);
         if (!user) {
             setIsAdmin(false);
@@ -103,12 +104,13 @@ export default function StoriesShell({ children }: { children: React.ReactNode }
     const activeUser = useRef(user);
 
     const loadMetadata = useCallback(
-        () => fetchMetadata(user, settersWhile({ setDocumentList, setDraftsList, setIsAdmin, setNowLoading }, () => activeUser.current === user)),
-        [user]
+        () => fixture ? Promise.resolve() : fetchMetadata(user, settersWhile({ setDocumentList, setDraftsList, setIsAdmin, setNowLoading }, () => activeUser.current === user)),
+        [user, fixture]
     );
 
     useEffect(() => {
         activeUser.current = user;
+        if (fixture) return;
         let ignore = false;
         // Every state update happens once a Firestore read settles, never synchronously here,
         // and none happens after the user changes.
@@ -116,7 +118,7 @@ export default function StoriesShell({ children }: { children: React.ReactNode }
         return () => {
             ignore = true;
         };
-    }, [user]);
+    }, [user, fixture]);
 
     const selectDoc = (chosendoc: string): void => {
         router.push("/stories/" + encodeURIComponent(chosendoc));
@@ -131,7 +133,8 @@ export default function StoriesShell({ children }: { children: React.ReactNode }
         refreshMetadata: loadMetadata,
         nowloading,
         audioUrl,
-        setAudioUrl
+        setAudioUrl,
+        fixture
     };
 
     return (
