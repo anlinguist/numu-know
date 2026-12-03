@@ -137,6 +137,8 @@ export interface GroupedSearchResults {
 export interface NewAttribute {
   attributeName: string;
   attributeValue: string;
+  /** Set once the admin confirms the name; the value can be edited from then on. */
+  confirmed?: boolean;
 }
 
 /**

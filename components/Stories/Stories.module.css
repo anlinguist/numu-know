@@ -325,3 +325,29 @@
     color: black;
     background-color: #E8EC6F;
 }
+
+/* Edit Word dialog */
+.editField {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Lines the name row's buttons up with the input (below the label) */
+.editRowAction {
+    margin-top: calc(var(--mantine-font-size-sm) * 1.55 + 2px);
+}
+
+.readOnlyInput {
+    color: var(--mantine-color-text);
+    cursor: default;
+    opacity: 1;
+}
+
+.fieldDescription {
+    color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+.editWordButton {
+    float: right;
+    margin: 0 0 var(--mantine-spacing-xs) var(--mantine-spacing-xs);
+}
