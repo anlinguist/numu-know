@@ -9,8 +9,10 @@ import ChosenDoc from './ChosenDoc';
 import { getStoryAudioUrl } from '@/app/actions/story-actions';
 import { useStories } from './StoriesContext';
 
+const CREATE_NEW_STORY = 'createnewstory';
+
 export default function StoryContentWrapper() {
-    const { isAdmin, user, setAudioUrl, fixture } = useStories();
+    const { isAdmin, user, setAudioUrl, fixture, nowloading } = useStories();
     const [docContent, setDocContent] = useState<StoryContent | null>(null);
     const [docLoading, setDocLoading] = useState('loading'); // Start loading to prevent flash of empty state
     const [storyStatus, setStoryStatus] = useState<string>('');
@@ -28,7 +30,11 @@ export default function StoryContentWrapper() {
     // Derive chosen doc
     const slug = pathname?.replace("/stories/", "").replace("/stories", "").replaceAll("/", "") || "";
     const decodedSlug = decodeURIComponent(slug);
-    const docToSee = slug.length > 0 ? decodedSlug : 'A Bird Story'; // Default on desktop
+    // With no story in the URL: admins get the create-a-new-story view (the row the list selects for them),
+    // everyone else the default story on desktop. Wait until the list has loaded, which settles isAdmin.
+    const docToSee = slug.length > 0
+        ? decodedSlug
+        : nowloading !== 'notloading' ? '' : isAdmin ? CREATE_NEW_STORY : 'A Bird Story';
     const docIsSelected = slug.length > 0 ? 'docisselected' : 'docnotselected';
 
     // Handle URL params
@@ -56,6 +62,17 @@ export default function StoryContentWrapper() {
 
     const loadStoryContent = useCallback(async (chosendoc: string) => {
         if (!chosendoc) {
+            setDocLoading('notloading');
+            return;
+        }
+
+        if (chosendoc === CREATE_NEW_STORY) {
+            // The creator view has nothing to load.
+            setDocContent(null);
+            setStoryStatus('');
+            setAudioUrl(null);
+            setAudioVisible(false);
+            loadedDocRef.current = chosendoc;
             setDocLoading('notloading');
             return;
         }
