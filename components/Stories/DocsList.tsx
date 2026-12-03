@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Loader, UnstyledButton, Box, Stack, ScrollArea, TextInput } from '@mantine/core';
+import { Loader, UnstyledButton, Box, Stack, ScrollArea, TextInput, Text, Title, CloseButton } from '@mantine/core';
 import { useState, useRef } from 'react';
 import classes from './Stories.module.css';
 import { IoIosSearch, IoMdClose } from 'react-icons/io';
@@ -58,12 +58,21 @@ function DocsList(props: DocsListProps) {
     }
 
     return (
-        <Box className={`${classes.documentSearchContainer} ${props.docIsSelected === 'docisselected' ? classes.hiddenOnMobile : ''}`}>
+        <Box
+            component="section"
+            aria-labelledby="stories-list-title"
+            className={`${classes.documentSearchContainer} ${props.docIsSelected === 'docisselected' ? classes.hiddenOnMobile : ''}`}
+        >
             <Search setHighlights={props.setHighlights} changedict={(e, doc) => changedict(doc)} opened={fullscreen !== ''} onClose={handleSetFullScreen} searchTerm={searchTerm} />
 
-            <Box p="sm" className={classes.searchHeader}>
+            <Box className={classes.searchHeader}>
+                <Text className={classes.eyebrow}>Read</Text>
+                <Title order={2} id="stories-list-title" className={classes.listTitle}>Stories</Title>
                 <TextInput
+                    aria-label="Search stories"
                     placeholder="Search"
+                    classNames={{ input: classes.searchInput }}
+                    rightSectionWidth={44}
                     ref={blurInputRef}
                     value={searchTerm}
                     onChange={(e) => {
@@ -77,12 +86,14 @@ function DocsList(props: DocsListProps) {
                     rightSection={
                         <>
                             {searchTerm && (
-                                <IoMdClose
-                                    style={{ cursor: 'pointer' }}
+                                <CloseButton
+                                    aria-label="Clear search"
+                                    size={44}
+                                    icon={<IoMdClose aria-hidden="true" />}
                                     onClick={() => setSearchTerm('')}
                                 />
                             )}
-                            {!searchTerm && <IoIosSearch />}
+                            {!searchTerm && <IoIosSearch aria-hidden="true" />}
                         </>
                     }
                     onKeyDown={(e) => {
@@ -98,11 +109,16 @@ function DocsList(props: DocsListProps) {
                     props.documentList.length === 0 && props.loading !== 'notloading' &&
                     <div className={classes.documentLoader}><Loader size='xl' /></div>
                 }
+                {
+                    props.documentList.length === 0 && props.draftsList.length === 0 && props.loading === 'notloading' && !props.isAdmin &&
+                    <Text className={classes.emptyList}>No stories to show right now.</Text>
+                }
                 <Stack gap="xs" className={classes.documentsList}>
                     {props.isAdmin && props.loading === 'notloading' && (
                         <UnstyledButton
                             onClick={createStory}
                             className={`${classes.indDoc} ${props.chosenDoc === 'createnewstory' ? classes.selectedDoc : ""}`}
+                            aria-current={props.chosenDoc === 'createnewstory' ? 'page' : undefined}
                         >
                             Create a new story
                         </UnstyledButton>
@@ -114,6 +130,7 @@ function DocsList(props: DocsListProps) {
                                 <UnstyledButton
                                     onClick={() => changedict(doc)}
                                     className={`${classes.indDoc} ${props.chosenDoc === doc ? classes.selectedDoc : ""}`}
+                                    aria-current={props.chosenDoc === doc ? 'page' : undefined}
                                     key={`draft-${index}`}
                                 >
                                     <span>{doc}</span><span className={classes.draftLabel}>{'(draft)'}</span>
@@ -127,6 +144,7 @@ function DocsList(props: DocsListProps) {
                                 <UnstyledButton
                                     onClick={() => changedict(doc)}
                                     className={`${classes.indDoc} ${props.chosenDoc === doc ? classes.selectedDoc : ""}`}
+                                    aria-current={props.chosenDoc === doc ? 'page' : undefined}
                                     key={index}
                                 >
                                     {doc}

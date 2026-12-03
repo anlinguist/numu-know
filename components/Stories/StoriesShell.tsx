@@ -136,7 +136,7 @@ export default function StoriesShell({ children }: { children: React.ReactNode }
 
     return (
         <StoriesContext.Provider value={contextValue}>
-            <Box className={classes.documentPage}>
+            <Box component="main" className={classes.documentPage}>
                 <div className={classes.docViewer}>
                     <DocsList
                         isAdmin={isAdmin}

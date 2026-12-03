@@ -18,7 +18,8 @@ import {
     Box,
     Paper,
     ScrollArea,
-    Alert
+    Alert,
+    UnstyledButton
 } from '@mantine/core'; // Replaces Chakra components
 import classes from './Stories.module.css';
 import { modals } from '@mantine/modals';
@@ -412,7 +413,7 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                                 <Title order={1} className={classes.docTitle}>{chosenDoc}</Title>
                                 <Menu shadow="md" width={200} position="bottom-end">
                                     <Menu.Target>
-                                        <ActionIcon variant="subtle" color="gray" aria-label="Story options">
+                                        <ActionIcon variant="subtle" color="gray" size="xl" aria-label="Story options">
                                             <FaEllipsisH size={16} />
                                         </ActionIcon>
                                     </Menu.Target>
@@ -454,7 +455,7 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                             processedContent.map((row, mapIndex) => {
                                 if (row.isBlock) {
                                     return (
-                                        <Alert variant="light" color="gray" icon={<IoInformationCircle />} key={`alert-${mapIndex}`} my="md" className={classes.informational}>
+                                        <Alert variant="light" color="clay" icon={<IoInformationCircle />} key={`alert-${mapIndex}`} my="md" className={classes.informational}>
                                             <Stack gap="sm">
                                                 {row.blocks.map((blockText: string, bIndex: number) => (
                                                     <Text key={bIndex}>{blockText.replace("```", "")}</Text>
@@ -554,7 +555,7 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                                         <Button variant="default" onClick={((e) => { addAnAttribute() })}>
                                             Add Attribute
                                         </Button>
-                                        <Button loading={editWordLoading} color="dark" type='submit'>
+                                        <Button loading={editWordLoading} type='submit'>
                                             Confirm
                                         </Button>
                                     </Group>
@@ -566,7 +567,7 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                 {
                     docContent && docContent.length === 0 && docLoading === 'notloading' &&
                     <div>
-                        <div className={classes.docTitle}>Uh-Oh!</div>
+                        <Title order={1} className={classes.docTitle}>Uh-oh!</Title>
                         <p className={classes.docNotFound}>We couldn&apos;t find that story.</p>
                     </div>
                 }
@@ -600,9 +601,10 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
 
 
     return (
-        <Box className={`${classes.chosenDoc} ${docIsSelected === 'docisselected' ? classes.visibleOnMobile : ''}`}>
-            <IoIosArrowRoundBack onClick={() => { selectDoc("") }} id='backtodocs' className={classes.backToDocs} />
-            {/* Note: back button styling is now in CSS module */}
+        <Box className={`${classes.chosenDoc} ${docIsSelected === 'docisselected' ? classes.visibleOnMobile : ''}`} data-stories-reader>
+            <UnstyledButton onClick={() => { selectDoc("") }} id='backtodocs' className={classes.backToDocs} aria-label="Back to stories">
+                <IoIosArrowRoundBack aria-hidden="true" />
+            </UnstyledButton>
 
             {docLoading !== 'notloading' && (
                 <div className={classes.documentLoader}><Loader size='xl' /></div>

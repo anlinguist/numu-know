@@ -379,7 +379,6 @@ function Creator(props: CreatorProps) {
                         )}
                         <Button
                             size="md"
-                            color="dark"
                             rightSection={<IconArrowRight size={16} />}
                             onClick={(e) => goToConfirmChanges(e)}
                             disabled={!title}
@@ -415,7 +414,6 @@ function Creator(props: CreatorProps) {
                         </Button>
                         <Button
                             size="md"
-                            color="dark"
                             loading={submitting}
                             leftSection={<IconCheck size={16} />}
                             onClick={() => submitStory()}
