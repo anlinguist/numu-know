@@ -16,8 +16,10 @@ interface LoadingProps {
 export default function Loading({ label = 'Loading', variant = 'block' }: LoadingProps) {
     return (
         <div role="status" aria-label={label} className={`${classes.root} ${classes[variant]}`}>
-            <span className={classes.spinner} data-loading-spinner aria-hidden="true" />
-            <span className={classes.caption} aria-hidden="true">{label}…</span>
+            <span className={classes.content} data-loading-content>
+                <span className={classes.spinner} data-loading-spinner aria-hidden="true" />
+                <span className={classes.caption} aria-hidden="true">{label}…</span>
+            </span>
         </div>
     );
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-// One shared loader (components/Layout/Loading.tsx): clay, centred in the loading region,
+// One shared loader (components/Layout/Loading.tsx): clay, its spinner-and-caption group centred in the loading region,
 // announced as a status, and still when the user prefers reduced motion.
 
 async function clay(page: Page): Promise<string> {
@@ -43,7 +43,7 @@ test("Learn blog loader is the shared clay status, centred in its section", asyn
   const status = page.getByRole("status", { name: "Loading blog posts" });
   await expectSharedLoader(page, status);
   const section = page.getByRole("region", { name: "Blog posts" });
-  const { dx } = await centreOffset(status.locator("[data-loading-spinner]"), section);
+  const { dx } = await centreOffset(status.locator("[data-loading-content]"), section);
   expect(dx).toBeLessThanOrEqual(1);
 });
 
@@ -55,7 +55,7 @@ test("Stories list and reader loaders are centred in their panes", async ({ page
   const listStatus = page.getByRole("status", { name: "Loading stories" });
   await expectSharedLoader(page, listStatus);
   const list = page.getByRole("region", { name: "Stories" });
-  const listOff = await centreOffset(listStatus.locator("[data-loading-spinner]"), listStatus);
+  const listOff = await centreOffset(listStatus.locator("[data-loading-content]"), listStatus);
   expect(listOff.dx).toBeLessThanOrEqual(1);
   expect(listOff.dy).toBeLessThanOrEqual(1);
   const listBox = (await list.boundingBox())!;
@@ -65,7 +65,7 @@ test("Stories list and reader loaders are centred in their panes", async ({ page
   const readerStatus = page.getByRole("status", { name: "Loading story" });
   await expectSharedLoader(page, readerStatus);
   const reader = page.locator("[data-stories-reader]");
-  const off = await centreOffset(readerStatus.locator("[data-loading-spinner]"), reader);
+  const off = await centreOffset(readerStatus.locator("[data-loading-content]"), reader);
   expect(off.dx).toBeLessThanOrEqual(1);
   expect(off.dy).toBeLessThanOrEqual(1);
 });
