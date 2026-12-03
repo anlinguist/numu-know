@@ -6,6 +6,7 @@ import { useState, useRef } from 'react';
 import classes from './Stories.module.css';
 import { IoIosSearch, IoMdClose } from 'react-icons/io';
 import type { Highlights } from '@/types/story';
+import { CreateIcon, DraftIcon, ReadingIcon } from '@/components/Icons/Icons';
 
 const Search = dynamic(() => import('@/components/Search/Search'), {
     ssr: false,
@@ -120,7 +121,8 @@ function DocsList(props: DocsListProps) {
                             className={`${classes.indDoc} ${props.chosenDoc === 'createnewstory' ? classes.selectedDoc : ""}`}
                             aria-current={props.chosenDoc === 'createnewstory' ? 'page' : undefined}
                         >
-                            Create a new story
+                            {props.chosenDoc === 'createnewstory' ? <ReadingIcon /> : <CreateIcon />}
+                            <span>Create a new story</span>
                         </UnstyledButton>
                     )}
                     {
@@ -133,7 +135,9 @@ function DocsList(props: DocsListProps) {
                                     aria-current={props.chosenDoc === doc ? 'page' : undefined}
                                     key={`draft-${index}`}
                                 >
-                                    <span>{doc}</span><span className={classes.draftLabel}>{'(draft)'}</span>
+                                    {props.chosenDoc === doc && <ReadingIcon />}
+                                    <span>{doc}</span>
+                                    <span className={classes.draftLabel}><DraftIcon />Draft</span>
                                 </UnstyledButton>
                             )
                         })
@@ -147,7 +151,8 @@ function DocsList(props: DocsListProps) {
                                     aria-current={props.chosenDoc === doc ? 'page' : undefined}
                                     key={index}
                                 >
-                                    {doc}
+                                    {props.chosenDoc === doc && <ReadingIcon />}
+                                    <span>{doc}</span>
                                 </UnstyledButton>
                             )
                         }

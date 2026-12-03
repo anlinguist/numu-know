@@ -130,11 +130,11 @@
 .indDoc {
     display: flex;
     align-items: center;
+    gap: var(--mantine-spacing-xs);
     min-height: 44px;
     text-align: left;
     padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
     border-radius: var(--mantine-radius-md);
-    border-left: 3px solid transparent;
     transition: background-color 0.15s ease, color 0.15s ease;
     font-size: var(--mantine-font-size-md);
     color: var(--mantine-color-text);
@@ -147,15 +147,25 @@
 .selectedDoc,
 .selectedDoc:hover {
     background-color: var(--mantine-color-clay-light);
-    border-left-color: var(--app-accent);
     color: var(--app-accent);
     font-weight: 600;
 }
 
-.draftLabel {
-    font-size: 0.8em;
-    color: var(--mantine-color-dimmed);
-    margin-left: 8px;
+.indDoc > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* "Draft" marker: draft icon plus visible text, so the state never relies on the icon alone */
+.indDoc > .draftLabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    margin-left: auto;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    color: var(--app-accent);
 }
 
 /* ChosenDoc Styles */
@@ -206,8 +216,6 @@
     font-style: italic;
     color: var(--mantine-color-dimmed);
     margin-top: 4px;
-    padding-left: var(--mantine-spacing-sm);
-    border-left: 2px solid light-dark(var(--mantine-color-clay-2), var(--mantine-color-clay-8));
 }
 
 .informational+.storyLine,
