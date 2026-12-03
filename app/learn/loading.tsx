@@ -1,9 +1,5 @@
-import { Loader, Center } from '@mantine/core';
+import PageLoader from '@/components/Layout/PageLoader';
 
 export default function Loading(): React.JSX.Element {
-  return (
-    <Center h="100vh" w="100%">
-      <Loader size="xl" />
-    </Center>
-  );
+  return <PageLoader />;
 }

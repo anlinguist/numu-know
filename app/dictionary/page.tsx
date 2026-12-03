@@ -2,15 +2,16 @@
 
 import dynamic from 'next/dynamic';
 import { Suspense } from 'react';
+import PageLoader from '@/components/Layout/PageLoader';
 
 const Dictionary = dynamic(() => import('@/components/Dictionary/Dictionary'), {
   ssr: false,
-  loading: () => <div>Loading...</div>,
+  loading: () => <PageLoader />,
 });
 
 export default function DictionaryPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<PageLoader />}>
       <Dictionary />
     </Suspense>
   );

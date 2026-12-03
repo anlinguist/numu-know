@@ -1,19 +1,24 @@
 'use client';
 
-import React from 'react'
+import { Card, Container, Stack, Text, Button } from '@mantine/core';
+import Link from 'next/link';
+import PageHeader from '@/components/Layout/PageHeader';
+import layout from '@/components/Layout/Layout.module.css';
 
 function Dictionary() {
-    // useEffect to fetch all words from the database
-    // get pathnames from the url and display the selected word and its definition
-
     return (
-        <div>
-            <div className='welcome'>Dictionary</div>
-            {/* first, side bar with a search feature which will contain all words in the dictionary */}
-            {/* second, a main section which will contain the word and its definition */}
-
-        </div>
-    )
+        <Container size="lg" component="main" className={layout.page}>
+            <Stack gap="xl">
+                <PageHeader eyebrow="Numu Know" title="Dictionary" />
+                <Card padding="xl">
+                    <Stack gap="md" align="center">
+                        <Text size="lg" ta="center">The dictionary is still being built. Until it&apos;s ready, you can look up words by hovering over them in the stories.</Text>
+                        <Button component={Link} href="/stories" size="lg">Read the stories</Button>
+                    </Stack>
+                </Card>
+            </Stack>
+        </Container>
+    );
 }
 
 export default Dictionary;

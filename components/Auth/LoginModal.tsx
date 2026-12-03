@@ -135,7 +135,7 @@ function LoginModal({ opened, onClose }: LoginModalProps) {
     return (
         <Modal opened={opened} onClose={onClose} title="Sign in" centered>
             <Stack gap="md">
-                <Button onClick={signInWithGoogle} loading={busy} color="dark" fullWidth>
+                <Button onClick={signInWithGoogle} loading={busy} size="lg" fullWidth>
                     Continue with Google
                 </Button>
 
@@ -159,7 +159,7 @@ function LoginModal({ opened, onClose }: LoginModalProps) {
                                     value={password}
                                     onChange={(e) => setPassword(e.currentTarget.value)}
                                 />
-                                <Button type="submit" variant="outline" color="dark" loading={busy} fullWidth>
+                                <Button type="submit" variant="outline" size="lg" loading={busy} fullWidth>
                                     Sign in with email
                                 </Button>
                                 <Text size="xs" c="dimmed">
