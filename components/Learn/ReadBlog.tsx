@@ -1,7 +1,10 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Loader } from '@mantine/core';
+import { Card, Container, Stack, Text, Title } from '@mantine/core';
+import Link from 'next/link';
+import PageLoader from '@/components/Layout/PageLoader';
+import layout from '@/components/Layout/Layout.module.css';
 import parse from 'html-react-parser';
 import { sanitizeHTML } from '@/lib/sanitize';
 import type { BlogPost } from '@/types/story';
@@ -20,10 +23,11 @@ function ReadBlog({ slug }: ReadBlogProps) {
         const fetchPost = async (): Promise<void> => {
             const response = await fetch(`https://public-api.wordpress.com/wp/v2/sites/sereneanlinguist.wordpress.com/posts?slug=${slug}`);
             const data = await response.json();
-            setPost(data[0]);
-            setIsLoading(false);
+            setPost(Array.isArray(data) && data[0] ? data[0] : null);
         };
-        fetchPost();
+        fetchPost()
+            .catch(() => setPost(null))
+            .finally(() => setIsLoading(false));
     }, [slug]);
 
     const sanitizedContent = useMemo(() => {
@@ -31,19 +35,29 @@ function ReadBlog({ slug }: ReadBlogProps) {
         return sanitizeHTML(post.content.rendered);
     }, [post]);
 
+    if (isLoading) {
+        return <PageLoader />;
+    }
+
     return (
-        <>
-            {isLoading ? (
-                <div className={classes.loadingContainer}>
-                    <Loader size='xl' />
-                </div>
-            ) : (
-                <div className={classes.blogContainer}>
-                    <h1>{post?.title?.rendered}</h1>
-                    <div>{parse(sanitizedContent)}</div>
-                </div>
-            )}
-        </>
+        <Container size="md" component="main" className={layout.page}>
+            <Stack gap="md">
+                <Link href="/learn" className={classes.backLink}>← All learning resources</Link>
+                <Card component="article" padding="xl" className={classes.blogContainer}>
+                    {post ? (
+                        <>
+                            <Title order={1} className={classes.blogTitle}>{post.title?.rendered}</Title>
+                            <div>{parse(sanitizedContent)}</div>
+                        </>
+                    ) : (
+                        <>
+                            <Title order={1} className={classes.blogTitle}>Post not found</Title>
+                            <Text className={layout.emptyState}>We couldn&apos;t load this post. Please try again later.</Text>
+                        </>
+                    )}
+                </Card>
+            </Stack>
+        </Container>
     );
 }
 

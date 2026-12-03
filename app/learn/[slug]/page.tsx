@@ -3,14 +3,9 @@
 import dynamic from 'next/dynamic';
 import { Suspense } from 'react';
 import { useParams } from 'next/navigation';
+import PageLoader from '@/components/Layout/PageLoader';
 
-import { Loader, Center } from '@mantine/core';
-
-const LoadingFallback = () => (
-  <Center h="100vh" w="100%">
-    <Loader size="xl" />
-  </Center>
-);
+const LoadingFallback = PageLoader;
 
 const ReadBlog = dynamic(() => import('@/components/Learn/ReadBlog'), {
   ssr: false,
