@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { auth } from "@/lib/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
-import { Loader, TextInput, Textarea, Button, Stack, Group, Card, ActionIcon, Title, Text, Box } from '@mantine/core';
+import { TextInput, Textarea, Button, Stack, Group, Card, ActionIcon, Title, Text, Box } from '@mantine/core';
 import { IconTrash, IconPlus, IconArrowRight, IconCheck } from '@tabler/icons-react';
 import type { Highlights, StoryContent, StoryLine, Word, Sentence, InformationalBlock } from '@/types/story';
 import { saveStory } from '@/app/actions/story-actions';

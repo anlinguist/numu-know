@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { IoMdClose, IoIosSearch } from 'react-icons/io';
-import { Loader, TextInput, Modal } from '@mantine/core';
+import { TextInput, Modal } from '@mantine/core';
+import Loading from '@/components/Layout/Loading';
 import { MAX_SEARCH_QUERY_LENGTH } from '@/lib/constants';
 import SearchResults from './SearchResults';
 import type { Highlights, AlgoliaSearchHit, GroupedSearchResults } from '@/types/story';
@@ -187,9 +188,7 @@ function Search(props: SearchProps) {
                 {/* Results or Loader */}
                 <div className={classes.resultsContainerWrapper}>
                     {searchLoader === 'loading' && (
-                        <div className={classes.searchLoaderOverlay}>
-                            <Loader size="xl" />
-                        </div>
+                        <Loading variant="fill" label="Searching" />
                     )}
 
                     <div>

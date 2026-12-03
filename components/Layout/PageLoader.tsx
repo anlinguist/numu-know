@@ -1,10 +1,6 @@
-import { Center, Loader } from '@mantine/core';
+import Loading from './Loading';
 
-/** Full-height spinner for route and dynamic-import loading states. */
+/** Full-page loading state for route and dynamic-import fallbacks. */
 export default function PageLoader() {
-    return (
-        <Center mih="60vh" w="100%">
-            <Loader size="xl" aria-label="Loading" />
-        </Center>
-    );
+    return <Loading variant="page" />;
 }

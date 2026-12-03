@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-    Loader, // Replaces Spinner
     HoverCard,
     Modal,
     Button,
@@ -22,6 +21,7 @@ import {
     UnstyledButton
 } from '@mantine/core'; // Replaces Chakra components
 import classes from './Stories.module.css';
+import Loading from '@/components/Layout/Loading';
 import { modals } from '@mantine/modals';
 import { useDisclosure } from '@mantine/hooks'; // Replaces chakra useDisclosure
 import { IoIosArrowRoundBack } from 'react-icons/io';
@@ -607,7 +607,7 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
             </UnstyledButton>
 
             {docLoading !== 'notloading' && (
-                <div className={classes.documentLoader}><Loader size='xl' /></div>
+                <Loading variant="fill" label="Loading story" />
             )}
 
             <ScrollArea className={classes.documentContent} type="auto" viewportRef={(ref) => {

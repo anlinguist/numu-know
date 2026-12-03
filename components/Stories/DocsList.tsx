@@ -1,7 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Loader, UnstyledButton, Box, Stack, ScrollArea, TextInput, Text, Title, CloseButton } from '@mantine/core';
+import Loading from '@/components/Layout/Loading';
+import { UnstyledButton, Box, Stack, ScrollArea, TextInput, Text, Title, CloseButton } from '@mantine/core';
 import { useState, useRef } from 'react';
 import classes from './Stories.module.css';
 import { IoIosSearch, IoMdClose } from 'react-icons/io';
@@ -105,11 +106,12 @@ function DocsList(props: DocsListProps) {
                 />
             </Box>
 
+            <div className={classes.listBody}>
+            {
+                props.documentList.length === 0 && props.loading !== 'notloading' &&
+                <Loading variant="fill" label="Loading stories" />
+            }
             <ScrollArea className={classes.documentsContainer} type="auto">
-                {
-                    props.documentList.length === 0 && props.loading !== 'notloading' &&
-                    <div className={classes.documentLoader}><Loader size='xl' /></div>
-                }
                 {
                     props.documentList.length === 0 && props.draftsList.length === 0 && props.loading === 'notloading' && !props.isAdmin &&
                     <Text className={classes.emptyList}>No stories to show right now.</Text>
@@ -159,6 +161,7 @@ function DocsList(props: DocsListProps) {
                         )}
                 </Stack>
             </ScrollArea>
+            </div>
         </Box>
     )
 }

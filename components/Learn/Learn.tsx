@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react'
-import { Loader, Card, Text, Modal, AspectRatio, Container, Stack, SimpleGrid, Title, Image, Center } from '@mantine/core';
+import { Card, Text, Modal, AspectRatio, Container, Stack, SimpleGrid, Title, Image } from '@mantine/core';
+import Loading from '@/components/Layout/Loading';
 import { collection, getDocs } from 'firebase/firestore';
 import { fbfsdb } from '@/lib/firebase';
 import Link from 'next/link';
@@ -117,7 +118,7 @@ export default function Learn({ blogPosts }: LearnProps) {
                         <Title order={2} id="learn-blog-title" className={layout.sectionTitle}>Blog posts</Title>
                     </div>
                     {blogPosts === null ? (
-                        <Center py="xl"><Loader aria-label="Loading blog posts" /></Center>
+                        <Loading label="Loading blog posts" />
                     ) : visiblePosts.length === 0 ? (
                         <Card padding="xl">
                             <Text className={layout.emptyState}>No blog posts to show right now.</Text>
@@ -163,7 +164,7 @@ export default function Learn({ blogPosts }: LearnProps) {
                         <Title order={2} id="learn-videos-title" className={layout.sectionTitle}>YouTube videos</Title>
                     </div>
                     {loading ? (
-                        <Center py="xl"><Loader aria-label="Loading videos" /></Center>
+                        <Loading label="Loading videos" />
                     ) : learningMaterials.youtube.length === 0 ? (
                         <Card padding="xl">
                             <Text className={layout.emptyState}>No videos to show right now.</Text>
