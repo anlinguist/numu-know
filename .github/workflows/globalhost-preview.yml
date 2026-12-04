@@ -1,15 +1,18 @@
-# globalhost previews, step 2 (PLAN P1-11, ADR-0007/0016 in anlinguist/globalhost).
+# globalhost previews, step 2 (PLAN P1-11, ADR-0007/0016/0026 in anlinguist/globalhost).
 # Each PR gets https://numu-know-web-pr-<n>.globalhost.ai behind Cloudflare Access: a tagged, no-traffic revision
-# of numu-know-web-preview in numu-know-dev (dev data only; nothing here can reach prod).
+# of numu-know-web-preview in numu-know-dev (dev data only; nothing here can reach prod). Its guest host,
+# https://numu-know-web-pr-<n>-share.globalhost.ai, serves only to guests the owner shared the PR with (ADR-0026).
 #
 # This file only ever runs from main (workflow_run, pull_request_target), and the WIF provider accepts tokens only
 # from main's copy of it, so no PR can change what runs with these credentials. It never checks out or runs PR
 # code: it loads the image globalhost-preview-build.yml built.
 # - resolve:     the build succeeded for a same-repo PR into main, by the owner or the factory bot; main's
 #                factory.yaml enables previews and doesn't name the prod project.
-# - deploy:      push, deploy the `app` container (the access-guard sidecar stays), allow the host for sign-in.
+# - deploy:      push, deploy the `app` container (the access-guard sidecar stays), allow the owner and guest hosts
+#                for sign-in.
 # - screenshots: main's routes through Access with a pinned Playwright from main; comment on the PR.
-# - teardown:    on close, remove the tag and the authorized domain.
+# - teardown:    on close, remove the tag and both authorized domains. The factory's nightly cleanup removes any
+#                a failed teardown left (packages/dispatch, ADR-0020).
 name: globalhost-preview
 
 on:
@@ -17,7 +20,7 @@ on:
   workflow_run:
     workflows: [globalhost-preview-build]
     types: [completed]
-  # zizmor: ignore[dangerous-triggers] teardown only: removes a tag and a domain, no checkout.
+  # zizmor: ignore[dangerous-triggers] teardown only: removes a tag and two domains, no checkout.
   pull_request_target:
     branches: [main]
     types: [closed]
@@ -28,6 +31,7 @@ env:
   DEV_PROJECT: numu-know-dev
   REGION: us-central1
   SERVICE: numu-know-web-preview
+  # <product>-<part>: owner host <prefix>-pr-<n>.<zone>, guest host <prefix>-pr-<n>-share.<zone>.
   HOST_PREFIX: numu-know-web
   ZONE: globalhost.ai
   IMAGE_REPO: us-central1-docker.pkg.dev/numu-know-dev/previews/web
@@ -38,7 +42,7 @@ env:
 jobs:
   resolve:
     name: resolve
-    # Owner (anlinguist) or the factory App's bot caused the build; same-repo branch only.
+    # The owner or the factory App's bot (the factory's Pulumi previewActorIds) caused the build; same-repo branch only.
     if: >-
       github.event_name == 'workflow_run' &&
       github.event.workflow_run.conclusion == 'success' &&
@@ -151,14 +155,25 @@ jobs:
             --tag "pr-${PR}" --no-traffic \
             --container app --image "$IMAGE" --command "" --args "" \
             --set-env-vars "FIREBASE_PROJECT_ID=${DEV_PROJECT}"
-      - name: Allow sign-in from the preview host (Firebase Auth, dev project)
+      - name: Allow sign-in from the owner and guest hosts (Firebase Auth, dev project)
+        # bash, not the default: GitHub then adds pipefail, so a failed GET can't feed a PATCH.
+        shell: bash
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
+          # The guest host goes in for every PR, shared or not (ADR-0026 §8): it serves nothing without a share.
           host="${HOST_PREFIX}-pr-${PR}.${ZONE}"
+          guest="${HOST_PREFIX}-pr-${PR}-share.${ZONE}"
+          hosts=("$host")
+          # A DNS label stops at 63 characters, and the MCP server refuses to share a PR whose guest label is longer.
+          label="${guest%%.*}"
+          if [ "${#label}" -le 63 ]; then hosts+=("$guest"); else echo "::notice::guest host label over 63 characters; not added"; fi
+          add="$(printf '%s\n' "${hosts[@]}" | jq -R . | jq -cs .)"
           api="https://identitytoolkit.googleapis.com/admin/v2/projects/${DEV_PROJECT}/config"
           auth=(-H "Authorization: Bearer ${TOKEN}" -H "x-goog-user-project: ${DEV_PROJECT}")
-          domains="$(curl -fsS "${auth[@]}" "$api" | jq -c --arg h "$host" '(.authorizedDomains // []) + [$h] | unique')"
+          # No default for a missing list: writing back a list without the live domains would break sign-in.
+          domains="$(curl -fsS "${auth[@]}" "$api" | jq -ce --argjson add "$add" \
+            'if (.authorizedDomains | type) == "array" then (.authorizedDomains + $add | unique) else error("no authorizedDomains") end')"
           curl -fsS -X PATCH "${auth[@]}" -H "Content-Type: application/json" \
             "${api}?updateMask=authorizedDomains" -d "{\"authorizedDomains\": ${domains}}" > /dev/null
 
@@ -299,13 +314,18 @@ jobs:
               --format='value(status.traffic[].tag)' | tr ';' '\n' | grep -qx "pr-${PR}"; then
             gcloud run services update-traffic "$SERVICE" --project "$DEV_PROJECT" --region "$REGION" --quiet --remove-tags "pr-${PR}"
           fi
-      - name: Remove the authorized domain
+      - name: Remove the owner and guest authorized domains
+        # bash, not the default: GitHub then adds pipefail, so a failed GET can't feed a PATCH.
+        shell: bash
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
           host="${HOST_PREFIX}-pr-${PR}.${ZONE}"
+          guest="${HOST_PREFIX}-pr-${PR}-share.${ZONE}"
           api="https://identitytoolkit.googleapis.com/admin/v2/projects/${DEV_PROJECT}/config"
           auth=(-H "Authorization: Bearer ${TOKEN}" -H "x-goog-user-project: ${DEV_PROJECT}")
-          domains="$(curl -fsS "${auth[@]}" "$api" | jq -c --arg h "$host" '(.authorizedDomains // []) - [$h]')"
+          # No default for a missing list: writing back an empty list would remove every domain.
+          domains="$(curl -fsS "${auth[@]}" "$api" | jq -ce --arg h "$host" --arg g "$guest" \
+            'if (.authorizedDomains | type) == "array" then (.authorizedDomains - [$h, $g]) else error("no authorizedDomains") end')"
           curl -fsS -X PATCH "${auth[@]}" -H "Content-Type: application/json" \
             "${api}?updateMask=authorizedDomains" -d "{\"authorizedDomains\": ${domains}}" > /dev/null
