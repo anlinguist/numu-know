@@ -1,5 +1,6 @@
-import PageLoader from '@/components/Layout/PageLoader';
+import ReaderLoading from '@/components/Stories/ReaderLoading';
 
+// Rendered inside the stories layout, next to the list: see ReaderLoading.
 export default function Loading(): React.JSX.Element {
-  return <PageLoader />;
+  return <ReaderLoading />;
 }
