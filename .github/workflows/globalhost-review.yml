@@ -45,7 +45,7 @@ jobs:
       timeout: ${{ steps.gate.outputs.timeout }}
     steps:
       - id: gate
-        uses: anlinguist/globalhost/packages/action@557d35d1ac815f620176f3086c5e14166c25fbc3 # globalhost main (#128)
+        uses: anlinguist/globalhost/packages/action@1fae2e91195fccf12e4eb15efbef923c527c78dc # globalhost main (#132)
         with:
           step: review-gate
         env:
@@ -105,7 +105,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GLOBALHOST_REVIEW_WIF_PROVIDER }}
           service_account: ${{ vars.GLOBALHOST_REVIEW_SA }}
-      - uses: anlinguist/globalhost/packages/action@557d35d1ac815f620176f3086c5e14166c25fbc3 # globalhost main (#128)
+      - uses: anlinguist/globalhost/packages/action@1fae2e91195fccf12e4eb15efbef923c527c78dc # globalhost main (#132)
         with:
           step: review
         env:
