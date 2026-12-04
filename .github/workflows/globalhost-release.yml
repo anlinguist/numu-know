@@ -6,7 +6,8 @@
 # Repo variables (identifiers, not secrets): GLOBALHOST_RELEASE_WIF_PROVIDER, GLOBALHOST_RELEASE_SA (a GCP identity
 # that can only read Cloud Build builds and triggers and get Cloud Run services and revisions in the prod project, bound
 # to this workflow on the default branch),
-# GLOBALHOST_APP_SLUG.
+# GLOBALHOST_APP_SLUG. Optional: GLOBALHOST_NOTIFY_URL (when set, a confirmed or failed release is pushed to the owner's
+# phone; ADR-0031).
 name: globalhost-release
 
 on:
@@ -32,15 +33,16 @@ jobs:
       contents: read
       issues: write # comment on and close the factory issue
       pull-requests: write # comment on the merged PR (issues API on a PR number) and list a commit's PRs
-      id-token: write # WIF: read-only Cloud Build and Cloud Run access in the prod project
+      id-token: write # WIF: read-only Cloud Build and Cloud Run access in the prod project; notifications
     steps:
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.GLOBALHOST_RELEASE_WIF_PROVIDER }}
           service_account: ${{ vars.GLOBALHOST_RELEASE_SA }}
-      - uses: anlinguist/globalhost/packages/action@0c51919021070e0818271e0a8b58f1ead4b668e7 # globalhost main (#108)
+      - uses: anlinguist/globalhost/packages/action@255c750521f1f6ce3da00c20f34fd2fea3405b22 # globalhost main (#122)
         with:
           step: observe
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GLOBALHOST_APP_SLUG: ${{ vars.GLOBALHOST_APP_SLUG }}
+          GLOBALHOST_NOTIFY_URL: ${{ vars.GLOBALHOST_NOTIFY_URL }}
