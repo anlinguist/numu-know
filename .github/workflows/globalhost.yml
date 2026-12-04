@@ -50,7 +50,7 @@ jobs:
       comment: ${{ steps.gate.outputs.comment }}
     steps:
       - id: gate
-        uses: anlinguist/globalhost/packages/action@255c750521f1f6ce3da00c20f34fd2fea3405b22 # globalhost main (#122)
+        uses: anlinguist/globalhost/packages/action@557d35d1ac815f620176f3086c5e14166c25fbc3 # globalhost main (#128)
         with:
           step: gate
         env:
@@ -80,7 +80,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GLOBALHOST_WIF_PROVIDER }}
           service_account: ${{ vars.GLOBALHOST_DISPATCH_SA }}
-      - uses: anlinguist/globalhost/packages/action@255c750521f1f6ce3da00c20f34fd2fea3405b22 # globalhost main (#122)
+      - uses: anlinguist/globalhost/packages/action@557d35d1ac815f620176f3086c5e14166c25fbc3 # globalhost main (#128)
         with:
           step: run
         env:
@@ -94,6 +94,8 @@ jobs:
           GLOBALHOST_APP_SLUG: ${{ vars.GLOBALHOST_APP_SLUG }}
           GLOBALHOST_TOKEN_BROKER_URL: ${{ vars.GLOBALHOST_TOKEN_BROKER_URL }}
           GLOBALHOST_NOTIFY_URL: ${{ vars.GLOBALHOST_NOTIFY_URL }}
+          # The global budget must be readable (ADR-0032): copy this file in only after the owner's `pulumi up`.
+          GLOBALHOST_GLOBAL_BUDGET: required
           ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
           ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
           ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
