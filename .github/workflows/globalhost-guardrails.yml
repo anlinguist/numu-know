@@ -53,7 +53,7 @@ jobs:
       issues: read # the label history (who applied each approved:* label, and when)
       checks: write # post globalhost/guardrails on the head
     steps:
-      - uses: anlinguist/globalhost/packages/action@3e5f94210f6390546772ef4fa279aef8e76da9b1 # globalhost main (#148)
+      - uses: anlinguist/globalhost/packages/action@9dec09d4049325e14d6bb9fe90349251d8135dc4 # globalhost main (#148)
         with:
           step: guardrails
           # The owners' GitHub user IDs and the factory App's slug, written here (never vars). An ID counts only if
