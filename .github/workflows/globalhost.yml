@@ -50,7 +50,7 @@ jobs:
       comment: ${{ steps.gate.outputs.comment }}
     steps:
       - id: gate
-        uses: anlinguist/globalhost/packages/action@1fae2e91195fccf12e4eb15efbef923c527c78dc # globalhost main (#132)
+        uses: anlinguist/globalhost/packages/action@3e5f94210f6390546772ef4fa279aef8e76da9b1 # globalhost main (#148)
         with:
           step: gate
         env:
@@ -80,7 +80,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GLOBALHOST_WIF_PROVIDER }}
           service_account: ${{ vars.GLOBALHOST_DISPATCH_SA }}
-      - uses: anlinguist/globalhost/packages/action@1fae2e91195fccf12e4eb15efbef923c527c78dc # globalhost main (#132)
+      - uses: anlinguist/globalhost/packages/action@3e5f94210f6390546772ef4fa279aef8e76da9b1 # globalhost main (#148)
         with:
           step: run
         env:
