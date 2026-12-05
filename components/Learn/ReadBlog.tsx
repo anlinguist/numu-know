@@ -5,11 +5,28 @@ import { Card, Container, Stack, Text, Title } from '@mantine/core';
 import Link from 'next/link';
 import PageLoader from '@/components/Layout/PageLoader';
 import layout from '@/components/Layout/Layout.module.css';
-import parse from 'html-react-parser';
+import parse, { attributesToProps, domToReact, Element, type DOMNode, type HTMLReactParserOptions } from 'html-react-parser';
 import { sanitizeHTML } from '@/lib/sanitize';
 import type { BlogPost } from '@/types/story';
 
 import classes from './Learn.module.css';
+
+// Wraps each table in a focusable, labelled scroll region so wide tables scroll sideways on phones
+// instead of being squeezed to the screen width. The table is rebuilt (not passed back through
+// domToReact as a whole) so `replace` doesn't recurse into it forever.
+const parseOptions: HTMLReactParserOptions = {
+    replace(node) {
+        if (node instanceof Element && node.name === 'table') {
+            return (
+                <div className={classes.tableScroll} role="region" aria-label="Scrollable table" tabIndex={0}>
+                    <table {...attributesToProps(node.attribs)}>
+                        {domToReact(node.children as DOMNode[], parseOptions)}
+                    </table>
+                </div>
+            );
+        }
+    },
+};
 
 interface ReadBlogProps {
     slug: string;
@@ -47,7 +64,7 @@ function ReadBlog({ slug }: ReadBlogProps) {
                     {post ? (
                         <>
                             <Title order={1} className={classes.blogTitle}>{post.title?.rendered}</Title>
-                            <div>{parse(sanitizedContent)}</div>
+                            <div>{parse(sanitizedContent, parseOptions)}</div>
                         </>
                     ) : (
                         <>

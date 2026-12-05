@@ -81,10 +81,21 @@
   color: var(--mantine-color-text);
 }
 
+/* Wide tables scroll sideways inside the card instead of shrinking to fit (ReadBlog wraps each table). */
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.tableScroll:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
 .blogContainer table {
   width: 100%;
   border-collapse: collapse;
-  margin: 20px 0;
   font-size: 1rem;
 }
 
@@ -93,6 +104,9 @@
   padding: 12px;
   border: 1px solid var(--mantine-color-gray-3);
   text-align: left;
+  /* Wrap only between words; .blogContainer's overflow-wrap: anywhere squeezed columns to one character. */
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .blogContainer th {
