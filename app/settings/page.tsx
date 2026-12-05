@@ -2,15 +2,16 @@
 
 import dynamic from 'next/dynamic';
 import { Suspense } from 'react';
+import PageLoader from '@/components/Layout/PageLoader';
 
 const Settings = dynamic(() => import('@/components/Settings/Settings'), {
   ssr: false,
-  loading: () => <div>Loading...</div>,
+  loading: () => <PageLoader />,
 });
 
 export default function SettingsPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<PageLoader />}>
       <Settings />
     </Suspense>
   );

@@ -2,52 +2,95 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+    gap: var(--mantine-spacing-sm);
+}
+
+.navList {
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .link {
-    margin: 10px 10px;
-    padding: 5px;
-    text-decoration: unset;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--mantine-spacing-sm);
+    text-decoration: none;
     color: var(--mantine-color-text);
     font-weight: 500;
-    font-size: 1rem;
-    transition: color 0.2s ease, border-bottom 0.2s ease;
+    font-size: var(--mantine-font-size-md);
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .link:hover {
-    color: var(--mantine-color-primary-filled);
-    text-decoration: none;
+    color: var(--app-accent);
 }
 
 .linkActive {
-    border-bottom: 2px solid var(--mantine-color-text);
+    color: var(--mantine-color-text);
+    font-weight: 600;
+    border-bottom-color: var(--app-accent);
 }
 
-.navigationMenu {
-    display: none;
+.userMenu {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
 }
 
-@media (max-width: 768px) {
-    .navbarFull {
-        display: none;
-    }
+.avatarButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
 
-    .navigationMenu {
-        display: block;
-    }
+.menuItem {
+    min-height: 44px;
+}
+
+.navbar .burger {
+    width: 44px;
+    height: 44px;
+}
+
+.mobileList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mantine-spacing-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .mobileLink {
-    display: block;
-    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+    min-height: 48px;
+    padding: 0 var(--mantine-spacing-md);
+    border-radius: var(--mantine-radius-md);
     text-decoration: none;
     color: var(--mantine-color-text);
-    font-size: 1.2rem;
-    border-bottom: 1px solid var(--mantine-color-gray-3);
+    font-size: var(--mantine-font-size-lg);
+    font-weight: 500;
+}
+
+.mobileLink:hover {
+    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
 }
 
 .mobileLinkActive {
-    background-color: var(--mantine-color-blue-light);
-    color: var(--mantine-color-blue-filled);
+    background-color: var(--mantine-color-clay-light);
+    color: var(--app-accent);
     font-weight: 600;
 }

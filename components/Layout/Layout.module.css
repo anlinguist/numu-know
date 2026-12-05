@@ -1,0 +1,63 @@
+/* Shared page layout, matching the home page (components/Home/Home.module.css). */
+
+.page {
+    padding-top: var(--mantine-spacing-xl);
+    padding-bottom: var(--mantine-spacing-xl);
+}
+
+.eyebrow {
+    color: var(--app-accent);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.pageHeader {
+    text-align: center;
+    padding: var(--mantine-spacing-xl) var(--mantine-spacing-md);
+    border-radius: var(--mantine-radius-lg);
+    background-color: var(--mantine-color-clay-light);
+}
+
+@media (min-width: 48em) {
+    .pageHeader {
+        padding: calc(var(--mantine-spacing-xl) * 1.5) var(--mantine-spacing-xl);
+    }
+}
+
+.pageTitle {
+    margin-top: var(--mantine-spacing-xs);
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    line-height: 1.15;
+    color: var(--mantine-color-text);
+}
+
+.rule {
+    width: 3rem;
+    height: 4px;
+    margin: var(--mantine-spacing-md) auto;
+    border-radius: var(--mantine-radius-xl);
+    background-color: var(--app-accent);
+}
+
+.pageIntro {
+    max-width: 36rem;
+    margin: 0 auto;
+    font-size: var(--mantine-font-size-lg);
+    color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-0));
+}
+
+.sectionHeader {
+    margin-bottom: var(--mantine-spacing-lg);
+}
+
+.sectionTitle {
+    margin-top: var(--mantine-spacing-xs);
+    color: var(--mantine-color-text);
+}
+
+.emptyState {
+    color: var(--mantine-color-dimmed);
+    text-align: center;
+}

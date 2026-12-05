@@ -1,14 +1,11 @@
 import { Suspense } from 'react';
-import { Loader, Center } from '@mantine/core';
 import Home from '@/components/Home/Home';
 import { logger } from '@/lib/logger';
 import type { BlogPost } from '@/types/story';
 
-const LoadingFallback = (): React.JSX.Element => (
-  <Center h="100vh" w="100%">
-    <Loader size="xl" />
-  </Center>
-);
+import PageLoader from '@/components/Layout/PageLoader';
+
+const LoadingFallback = PageLoader;
 
 async function getBlogPosts(): Promise<BlogPost[]> {
   try {

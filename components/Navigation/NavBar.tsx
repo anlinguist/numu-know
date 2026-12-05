@@ -13,19 +13,30 @@ import {
     Avatar,
     Menu,
     Burger,
-    Group,
-    Drawer
+    Box,
+    Drawer,
+    UnstyledButton
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { doc, getDoc } from '@firebase/firestore';
 import { updateUserPreferences } from '@/app/actions/story-actions';
 import { showError } from '@/lib/notifications';
 
+import { HomeIcon, LearnIcon, StoriesIcon } from '@/components/Icons/Icons';
 import classes from './Navigation.module.css';
 
 // Nothing to subscribe to: this only tells the server render and hydration (false)
 // apart from client renders after hydration (true).
 const subscribeToNothing = () => () => {};
+
+const NAV_LINKS = [
+    { href: '/', label: 'Home', Icon: HomeIcon },
+    { href: '/learn', label: 'Learn', Icon: LearnIcon },
+    { href: '/stories', label: 'Stories', Icon: StoriesIcon },
+];
+
+const isActive = (pathname: string | null, href: string): boolean =>
+    href === '/' ? pathname === '/' : !!pathname?.startsWith(href);
 
 interface NavBarProps {
     openLoginModal: () => void;
@@ -72,9 +83,11 @@ function NavBar({ openLoginModal }: NavBarProps) {
     // first client render matches the server's, and only once auth has resolved.
     const hydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false);
     const userMenu = !hydrated || loading ? null : user ? (
-        <Menu shadow="md" width={200}>
+        <Menu shadow="md" width={200} classNames={{ item: classes.menuItem }}>
             <Menu.Target>
-                <Avatar src={user.photoURL ? user.photoURL : default_photo.src} alt="user" radius="xl" style={{ cursor: 'pointer' }} />
+                <UnstyledButton aria-label="Account menu" className={classes.avatarButton}>
+                    <Avatar src={user.photoURL ? user.photoURL : default_photo.src} alt="" radius="xl" />
+                </UnstyledButton>
             </Menu.Target>
 
             <Menu.Dropdown>
@@ -88,9 +101,11 @@ function NavBar({ openLoginModal }: NavBarProps) {
             </Menu.Dropdown>
         </Menu>
     ) : (
-        <Menu shadow="md" width={200}>
+        <Menu shadow="md" width={200} classNames={{ item: classes.menuItem }}>
             <Menu.Target>
-                <Avatar src={default_photo.src} alt="user" radius="xl" style={{ cursor: 'pointer' }} />
+                <UnstyledButton aria-label="Account menu" className={classes.avatarButton}>
+                    <Avatar src={default_photo.src} alt="" radius="xl" />
+                </UnstyledButton>
             </Menu.Target>
 
             <Menu.Dropdown>
@@ -126,29 +141,72 @@ function NavBar({ openLoginModal }: NavBarProps) {
 
     return (
         <div className={classes.navbar}>
-            <div className={classes.navbarFull}>
-                <Link href="/" className={`${classes.link} ${pathname === "/" ? classes.linkActive : ""}`}>Home</Link>
-                <Link href="/learn" className={`${classes.link} ${pathname?.startsWith("/learn") ? classes.linkActive : ""}`}>Learn</Link>
-                <Link href="/stories" className={`${classes.link} ${pathname?.startsWith("/stories") ? classes.linkActive : ""}`}>Stories</Link>
-            </div>
+            <Box component="nav" aria-label="Main" visibleFrom="sm">
+                <ul className={classes.navList}>
+                    {NAV_LINKS.map(({ href, label }) => {
+                        const active = isActive(pathname, href);
+                        return (
+                            <li key={href}>
+                                <Link
+                                    href={href}
+                                    className={`${classes.link} ${active ? classes.linkActive : ""}`}
+                                    aria-current={active ? 'page' : undefined}
+                                >
+                                    {label}
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </Box>
 
-            {/* User Menu Group */}
-            <Group gap="xs" style={{ marginLeft: '20px' }}>
+            {/* User menu; keeps its space while auth resolves so the header doesn't shift */}
+            <div className={classes.userMenu}>
                 {userMenu}
-            </Group>
-
-
-            {/* Mobile Menu Burger */}
-            <div className={classes.navigationMenu}>
-                <Burger opened={drawerOpened} onClick={toggleDrawer} aria-label="Toggle navigation" color='var(--mantine-color-text)' />
             </div>
 
-            <Drawer opened={drawerOpened} onClose={closeDrawer} title="Navigation" padding="xl" size="xs">
-                <Stack gap="md">
-                    <Link href="/" className={`${classes.mobileLink} ${pathname === "/" ? classes.mobileLinkActive : ""}`} onClick={closeDrawer}>Home</Link>
-                    <Link href="/learn" className={`${classes.mobileLink} ${pathname?.startsWith("/learn") ? classes.mobileLinkActive : ""}`} onClick={closeDrawer}>Learn</Link>
-                    <Link href="/stories" className={`${classes.mobileLink} ${pathname?.startsWith("/stories") ? classes.mobileLinkActive : ""}`} onClick={closeDrawer}>Stories</Link>
-                </Stack>
+            {/* Mobile menu button */}
+            <Burger
+                hiddenFrom="sm"
+                opened={drawerOpened}
+                onClick={toggleDrawer}
+                aria-label={drawerOpened ? 'Close navigation' : 'Open navigation'}
+                aria-expanded={drawerOpened}
+                aria-haspopup="dialog"
+                className={classes.burger}
+                color="var(--mantine-color-text)"
+            />
+
+            <Drawer
+                opened={drawerOpened}
+                onClose={closeDrawer}
+                title="Navigation"
+                position="right"
+                padding="lg"
+                size="xs"
+                hiddenFrom="sm"
+                closeButtonProps={{ 'aria-label': 'Close navigation', size: 'xl' }}
+            >
+                <nav aria-label="Main">
+                    <ul className={classes.mobileList}>
+                        {NAV_LINKS.map(({ href, label, Icon }) => {
+                            const active = isActive(pathname, href);
+                            return (
+                                <li key={href}>
+                                    <Link
+                                        href={href}
+                                        className={`${classes.mobileLink} ${active ? classes.mobileLinkActive : ""}`}
+                                        aria-current={active ? 'page' : undefined}
+                                        onClick={closeDrawer}
+                                    >
+                                        <Icon />
+                                        {label}
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </nav>
             </Drawer>
 
             <Modal opened={opened} onClose={close} title="Settings" centered>
@@ -158,7 +216,6 @@ function NavBar({ openLoginModal }: NavBarProps) {
                         checked={optedIntoBlogPosts}
                         onChange={toggleBlogs}
                         disabled={saving.newBlogPosts}
-                        color="dark"
                         size="md"
                     />
                     <Checkbox
@@ -166,7 +223,6 @@ function NavBar({ openLoginModal }: NavBarProps) {
                         checked={optedIntoStories}
                         onChange={toggleStories}
                         disabled={saving.newStories}
-                        color="dark"
                         size="md"
                     />
                 </Stack>

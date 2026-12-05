@@ -17,5 +17,7 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Lets tests opt in to placeholder stories with the admin UI via a cookie (lib/e2e-fixtures.ts).
+    env: { NUMU_E2E_FIXTURES: "1" },
   },
 });

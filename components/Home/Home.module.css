@@ -1,67 +1,108 @@
-.welcomedocumentpage {
-    padding: 30px;
-    /* overflow: scroll;  <-- checking if this is needed with Mantine defaults, likely container handles it or we use ScrollArea if needed */
-    /* overflow-x: hidden; */
+/* The accent (--app-accent, app/base.css) is clay-7 in light mode and clay-4 in dark mode (both >= 4.5:1 contrast). */
+.page {
+    padding-top: var(--mantine-spacing-xl);
+    padding-bottom: var(--mantine-spacing-xl);
 }
 
-.welcome {
+.eyebrow {
+    color: var(--app-accent);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Hero */
+.hero {
     text-align: center;
-    font-size: 32px;
-    margin-bottom: 20px;
-    text-decoration: underline;
+    padding: var(--mantine-spacing-xl) var(--mantine-spacing-md);
+    border-radius: var(--mantine-radius-lg);
+    background-color: var(--mantine-color-clay-light);
+}
+
+@media (min-width: 48em) {
+    .hero {
+        padding: calc(var(--mantine-spacing-xl) * 2) var(--mantine-spacing-xl);
+    }
+}
+
+.heroTitle {
+    margin-top: var(--mantine-spacing-xs);
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height: 1.15;
+    color: var(--mantine-color-text);
+}
+
+.heroRule {
+    width: 3rem;
+    height: 4px;
+    margin: var(--mantine-spacing-md) auto;
+    border-radius: var(--mantine-radius-xl);
+    background-color: var(--app-accent);
+}
+
+.heroIntro {
+    max-width: 36rem;
+    margin: 0 auto;
+    font-size: var(--mantine-font-size-lg);
+    color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-0));
+}
+
+/* Cards */
+.card {
+    background-color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+}
+
+.cardHeader {
+    margin-bottom: var(--mantine-spacing-lg);
+}
+
+.cardTitle {
+    margin-top: var(--mantine-spacing-xs);
     color: var(--mantine-color-text);
 }
 
 .welcomeBlock {
     display: flex;
     flex-direction: row;
-    justify-content: center;
     flex-wrap: wrap;
-    align-content: center;
     align-items: flex-start;
-    /* Align to top for better text/image pairing */
-    gap: 40px;
-    /* Add gap between image and text */
+    gap: var(--mantine-spacing-xl);
 }
 
 .welcomeBlockImg {
     width: 100%;
-    max-width: 450px;
+    max-width: 400px;
     height: auto;
-    border-radius: 8px;
-    flex: 0 0 auto;
-    /* Prevent image from shrinking/growing unexpectedly */
+    flex: 0 1 400px;
 }
 
 .welcomeBlockTxt {
-    margin: 20px 0;
-    /* Remove horizontal margin since we use gap */
-    max-width: 100%;
     flex: 1 1 300px;
-    /* grow, shrink, basis 300px - allows wrapping if narrower */
-    min-width: 250px;
-    /* Ensure check for very small screens */
+    min-width: 0;
 }
 
 .informational {
-    padding: 10px;
-    margin: 5px 0;
+    padding: var(--mantine-spacing-xs);
+    margin: var(--mantine-spacing-xs) 0;
     font-size: 22px;
     text-align: center;
     color: var(--mantine-color-text);
 }
 
 .storyline {
-    margin: 10px 0;
+    margin: 0 0 var(--mantine-spacing-md);
 }
 
-/* Add top border if preceded by informational or storyline - ported from globals */
+.storyline:last-child {
+    margin-bottom: 0;
+}
+
 .informational+.storyline,
 .storyline+.informational {
-    margin-top: 25px;
+    margin-top: var(--mantine-spacing-lg);
     border-top: 1px solid var(--mantine-color-dimmed);
-    /* using mantine var for safety */
-    padding-top: 25px;
+    padding-top: var(--mantine-spacing-lg);
 }
 
 .storyOriginal {
@@ -70,7 +111,7 @@
 
 .storyTranslation {
     font-size: 18px;
-    margin-left: 20px;
+    margin-left: var(--mantine-spacing-md);
     font-style: italic;
     color: var(--mantine-color-dimmed);
 }
@@ -78,10 +119,16 @@
 .storyword {
     margin-left: 3px;
     cursor: pointer;
-    border-radius: 2px;
     display: inline-block;
-    transition: background-color 0.15s ease, color 0.15s ease;
     color: var(--mantine-color-text);
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 4px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.storyword:hover {
+    color: var(--app-accent);
+    text-decoration-color: var(--app-accent);
 }
 
 .storyword:first-child {
@@ -98,7 +145,7 @@
 }
 
 .wordattandval {
-    margin: 0 0 16px 0;
+    margin: 0 0 var(--mantine-spacing-md) 0;
     line-height: 1.7;
     font-size: 0.925rem;
 }
@@ -107,25 +154,17 @@
     margin-bottom: 0;
 }
 
-.divider {
-    margin: 40px 15%;
-    border: 0;
-    border-top: 1px solid var(--mantine-color-gray-4);
-}
-
-.welcomeabout {
-    margin: 0 10%;
-}
-
 .welcomeabout div {
-    /* Changed from p since parse returns divs often or we wrap in div */
     font-size: 18px;
-    margin: 10px 0;
+    margin: var(--mantine-spacing-xs) 0;
+}
+
+.welcomeabout a {
+    color: var(--app-accent);
 }
 
 .designedby {
     text-align: center;
-    font-size: 12px;
-    margin-bottom: 20px;
+    font-size: var(--mantine-font-size-xs);
     color: var(--mantine-color-dimmed);
 }

@@ -137,6 +137,8 @@ export interface GroupedSearchResults {
 export interface NewAttribute {
   attributeName: string;
   attributeValue: string;
+  /** Set once the admin confirms the name; the value can be edited from then on. */
+  confirmed?: boolean;
 }
 
 /**
@@ -154,4 +156,15 @@ export interface StoryLine {
  */
 export interface WelcomeContent {
   data: (Sentence | InformationalBlock)[];
+}
+
+/**
+ * Stand-in story data and admin state for browser tests (lib/e2e-fixtures.ts).
+ * Only ever built when the server runs with NUMU_E2E_FIXTURES=1 and the request opts in.
+ */
+export interface StoriesFixture {
+  isAdmin: boolean;
+  documentList: string[];
+  draftsList: string[];
+  stories: Record<string, { status: 'live' | 'draft'; data: StoryContent }>;
 }

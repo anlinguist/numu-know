@@ -1,0 +1,60 @@
+.root {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+}
+
+/* Spinner and caption, centred as one group */
+.content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mantine-spacing-sm);
+}
+
+.page {
+    min-height: calc(100vh - var(--app-header-height));
+    min-height: calc(100dvh - var(--app-header-height));
+    padding: var(--mantine-spacing-xl) var(--mantine-spacing-md);
+}
+
+.fill {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background-color: light-dark(rgba(255, 255, 255, 0.85), rgba(37, 38, 43, 0.85));
+}
+
+.block {
+    padding: var(--mantine-spacing-xl) var(--mantine-spacing-md);
+}
+
+.spinner {
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 4px solid var(--mantine-color-clay-light);
+    border-top-color: var(--app-accent);
+    animation: spin 0.9s linear infinite;
+}
+
+.caption {
+    font-size: var(--mantine-font-size-sm);
+    color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* No spinning for people who ask for less motion; the ring and caption still say "loading". */
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation: none;
+    }
+}

@@ -2,14 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import { Suspense, useEffect, useState } from 'react';
-import { Loader, Center } from '@mantine/core';
 import { logger } from '@/lib/logger';
+import PageLoader from '@/components/Layout/PageLoader';
+import type { BlogPost } from '@/types/story';
 
-const LoadingFallback = () => (
-  <Center h="100vh" w="100%">
-    <Loader size="xl" />
-  </Center>
-);
+const LoadingFallback = PageLoader;
 
 const Learn = dynamic(() => import('@/components/Learn/Learn'), {
   ssr: false,
@@ -17,14 +14,15 @@ const Learn = dynamic(() => import('@/components/Learn/Learn'), {
 });
 
 export default function LearnPage() {
-  const [blogPosts, setBlogPosts] = useState([]);
+  // null while loading, so the page can tell "loading" from "no posts".
+  const [blogPosts, setBlogPosts] = useState<BlogPost[] | null>(null);
 
   useEffect(() => {
     const fetchBlogPosts = async () => {
       try {
         const response = await fetch('https://public-api.wordpress.com/wp/v2/sites/sereneanlinguist.wordpress.com/posts');
         const data = await response.json();
-        setBlogPosts(data);
+        setBlogPosts(Array.isArray(data) ? data : []);
       } catch (error) {
         logger.error('Error fetching blog posts', { error });
         setBlogPosts([]);

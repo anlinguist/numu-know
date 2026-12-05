@@ -1,9 +1,6 @@
-import { Loader, Center } from '@mantine/core';
+import ReaderLoading from '@/components/Stories/ReaderLoading';
 
+// Rendered inside the stories layout, next to the list: see ReaderLoading.
 export default function Loading(): React.JSX.Element {
-  return (
-    <Center h="100vh" w="100%">
-      <Loader size="xl" />
-    </Center>
-  );
+  return <ReaderLoading />;
 }

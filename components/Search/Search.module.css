@@ -14,27 +14,6 @@
     min-height: 200px;
 }
 
-.searchLoaderOverlay {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    width: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    min-height: 200px;
-    background-color: rgba(255, 255, 255, 0.8);
-    z-index: 10;
-}
-
-/* Dark mode override for loader overlay */
-@media (prefers-color-scheme: dark) {
-    .searchLoaderOverlay {
-        background-color: rgba(0, 0, 0, 0.6);
-    }
-}
-
 /* Tooltip / Word Attributes */
 .wordAttContainer {
     display: flex;

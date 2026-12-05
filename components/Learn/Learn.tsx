@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useEffect, useState } from 'react'
-import { Loader, Grid, Card, Text, Badge, Modal, AspectRatio } from '@mantine/core'; // Changed Spinner to Loader
+import { Card, Text, Modal, AspectRatio, Container, Stack, SimpleGrid, Title, Image } from '@mantine/core';
+import Loading from '@/components/Layout/Loading';
 import { collection, getDocs } from 'firebase/firestore';
 import { fbfsdb } from '@/lib/firebase';
 import Link from 'next/link';
-import TikTok from './TikTok';
 import type { BlogPost } from '@/types/story';
 
+import PageHeader from '@/components/Layout/PageHeader';
+import layout from '@/components/Layout/Layout.module.css';
 import classes from './Learn.module.css';
 
 // YouTube video ids are 11 characters from [A-Za-z0-9_-].
@@ -32,7 +34,8 @@ interface LearningMaterials {
 }
 
 interface LearnProps {
-    blogPosts: BlogPost[];
+    /** null while the posts are loading */
+    blogPosts: BlogPost[] | null;
 }
 
 export default function Learn({ blogPosts }: LearnProps) {
@@ -93,86 +96,101 @@ export default function Learn({ blogPosts }: LearnProps) {
         }
 
         getLearningMaterialsYT().catch(() => {
-            // Silently fail - YouTube videos are optional content
+            // YouTube videos are optional content; show the empty state instead of a spinner.
+            setLoading(false)
         });
     }, [])
 
+    const visiblePosts = (blogPosts ?? []).filter((item) => !item.tags?.includes(759719916));
+
     return (
-        <div className={classes.container}>
-            <div className={classes.section}>
-                <div className={classes.sectionTitle}>Blog Posts</div>
-                {
-                    <div className={classes.blogList}>
-                        <Grid justify="center" gutter="xl">
-                            {blogPosts && blogPosts.map((item, index) => {
-                                if (item.tags.includes(759719916)) {
-                                    return null
-                                }
-                                return (
-                                    <Grid.Col span={{ base: 12, sm: 6, md: 4 }} key={index}>
-                                        <Link href={`/learn/${item.slug}`} style={{ textDecoration: 'none' }}>
-                                            <Card shadow="sm" padding="lg" radius="md" withBorder h="100%" className="blog-card">
-                                                <Text fw={500} size="lg" lineClamp={2}>
-                                                    {item.title.rendered}
-                                                </Text>
-                                                <Text size="sm" c="dimmed" mt="xs" lineClamp={3}>
-                                                    Read this article
-                                                </Text>
-                                            </Card>
-                                        </Link>
-                                    </Grid.Col>
-                                )
-                            })}
-                        </Grid>
+        <Container size="lg" component="main" className={layout.page}>
+            <Stack gap="xl">
+                <PageHeader
+                    eyebrow="Learn"
+                    title="Learning resources"
+                    description="Read blog posts and watch videos about the Numu language."
+                />
+
+                <section aria-labelledby="learn-blog-title">
+                    <div className={layout.sectionHeader}>
+                        <Text className={layout.eyebrow}>Read</Text>
+                        <Title order={2} id="learn-blog-title" className={layout.sectionTitle}>Blog posts</Title>
                     </div>
-                }
-            </div>
-            {/* <div id='tiktoksection'>
-                    <div className='welcome'>TikTok Videos</div>
-                    <TikTok />
-                </div> */}
-            <div className={classes.section}>
-                <Modal
-                    opened={isOpen && isValidYouTubeId(selectedVid)}
-                    onClose={() => setOpen(false)}
-                    title={selectedVidTitle}
-                    size="xl"
-                    centered
-                >
-                    {isValidYouTubeId(selectedVid) &&
-                        <AspectRatio ratio={16 / 9}>
-                            <iframe
-                                src={`https://www.youtube-nocookie.com/embed/${selectedVid}?autoplay=1&rel=0`}
-                                title={selectedVidTitle}
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
-                                style={{ border: 0 }}
-                            />
-                        </AspectRatio>
-                    }
-                </Modal>
-                <div className={classes.sectionTitle}>Youtube Videos</div>
-                {
-                    loading &&
-                    <div className={classes.loadingContainer}>
-                        <Loader size='xl' />
+                    {blogPosts === null ? (
+                        <Loading label="Loading blog posts" />
+                    ) : visiblePosts.length === 0 ? (
+                        <Card padding="xl">
+                            <Text className={layout.emptyState}>No blog posts to show right now.</Text>
+                        </Card>
+                    ) : (
+                        <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="lg">
+                            {visiblePosts.map((item) => (
+                                <Card key={item.id} component={Link} href={`/learn/${item.slug}`} padding="lg" className={classes.linkCard}>
+                                    <Text fw={600} size="lg" lineClamp={2}>
+                                        {item.title.rendered}
+                                    </Text>
+                                    <Text size="sm" mt="xs" className={classes.cardCta}>
+                                        Read this article
+                                    </Text>
+                                </Card>
+                            ))}
+                        </SimpleGrid>
+                    )}
+                </section>
+
+                <section aria-labelledby="learn-videos-title">
+                    <Modal
+                        opened={isOpen && isValidYouTubeId(selectedVid)}
+                        onClose={() => setOpen(false)}
+                        title={selectedVidTitle}
+                        size="xl"
+                        centered
+                    >
+                        {isValidYouTubeId(selectedVid) &&
+                            <AspectRatio ratio={16 / 9}>
+                                <iframe
+                                    src={`https://www.youtube-nocookie.com/embed/${selectedVid}?autoplay=1&rel=0`}
+                                    title={selectedVidTitle}
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowFullScreen
+                                    style={{ border: 0 }}
+                                />
+                            </AspectRatio>
+                        }
+                    </Modal>
+                    <div className={layout.sectionHeader}>
+                        <Text className={layout.eyebrow}>Watch</Text>
+                        <Title order={2} id="learn-videos-title" className={layout.sectionTitle}>YouTube videos</Title>
                     </div>
-                }
-                {
-                    !loading &&
-                    <div className={classes.videosContainer}>
-                        {learningMaterials['youtube']?.map((item: YouTubeVideo, index: number) => {
-                            return (
-                                <div key={index} className={classes.videoCard} onClick={(() => { openYTModal(item.vid_id) })}>
-                                    <img src={item.vid_image} alt={'youtube vid: ' + item.vid_id} referrerPolicy="no-referrer" className={classes.videoThumbnail} />
-                                    <h3 className={classes.videoTitle}>{item.vid_title}</h3>
-                                    <div className={classes.videoDescription}>{item.vid_description}</div>
-                                </div>
-                            )
-                        })}
-                    </div>
-                }
-            </div>
-        </div>
+                    {loading ? (
+                        <Loading label="Loading videos" />
+                    ) : learningMaterials.youtube.length === 0 ? (
+                        <Card padding="xl">
+                            <Text className={layout.emptyState}>No videos to show right now.</Text>
+                        </Card>
+                    ) : (
+                        <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="lg">
+                            {learningMaterials.youtube.map((item: YouTubeVideo) => (
+                                <Card
+                                    key={item.vid_id}
+                                    component="button"
+                                    type="button"
+                                    padding="lg"
+                                    className={classes.linkCard}
+                                    onClick={() => openYTModal(item.vid_id)}
+                                >
+                                    <Card.Section>
+                                        <Image src={item.vid_image} alt="" referrerPolicy="no-referrer" h={170} fit="cover" />
+                                    </Card.Section>
+                                    <Text fw={600} size="lg" mt="md" lineClamp={2}>{item.vid_title}</Text>
+                                    <Text size="sm" mt="xs" className={classes.videoDescription}>{item.vid_description}</Text>
+                                </Card>
+                            ))}
+                        </SimpleGrid>
+                    )}
+                </section>
+            </Stack>
+        </Container>
     )
 }

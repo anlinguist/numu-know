@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-    Loader, // Replaces Spinner
     HoverCard,
     Modal,
     Button,
@@ -18,9 +17,13 @@ import {
     Box,
     Paper,
     ScrollArea,
-    Alert
+    Alert,
+    SimpleGrid,
+    UnstyledButton
 } from '@mantine/core'; // Replaces Chakra components
 import classes from './Stories.module.css';
+import Loading from '@/components/Layout/Loading';
+import { LockIcon } from '@/components/Icons/Icons';
 import { modals } from '@mantine/modals';
 import { useDisclosure } from '@mantine/hooks'; // Replaces chakra useDisclosure
 import { IoIosArrowRoundBack } from 'react-icons/io';
@@ -69,20 +72,22 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
     const [isEditingContent, setIsEditingContent] = useState(false);
 
     const deleteAtt = (att: string) => {
-        const newItems = { ...editingCurrentWordObj };
-        delete newItems[att];
-        setEditingCurrentWordObj(newItems);
+        setEditingCurrentWordObj((prev) => {
+            const newItems = { ...prev };
+            delete newItems[att];
+            return newItems;
+        });
     }
 
     const addAnAttribute = () => {
         // first, check that last attribute is completed
         if (newAttributes.length > 0) {
             let lastEl = newAttributes[newAttributes.length - 1]
-            if (lastEl.attributeName.trim().length === 0) {
+            if (!lastEl.confirmed) {
                 return
             }
         }
-        setNewAttributes(newAttributes => [...newAttributes, { attributeName: '', attributeValue: '' }])
+        setNewAttributes(newAttributes => [...newAttributes, { attributeName: '', attributeValue: '', confirmed: false }])
     }
 
     const capitalize = (s: string) => {
@@ -182,58 +187,68 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
         });
 
         return (
-            <Stack gap="sm">
-                {sorted_word_obj_keys.map((att, index) => {
+            <>
+                {sorted_word_obj_keys.map((att) => {
                     if (att.startsWith("variant")) {
-                        return false
+                        return null
                     }
                     if (att === 'word') {
                         return (
-                            <div key={`editAtt${index}`}>
-                                <Textarea
+                            <div key={`editAtt-${att}`} data-edit-word-row>
+                                <TextInput
                                     label={capitalize(att)}
-                                    disabled
+                                    description="Read-only"
+                                    readOnly
+                                    variant="filled"
+                                    classNames={{ input: classes.readOnlyInput, description: classes.fieldDescription }}
+                                    rightSection={<LockIcon />}
                                     value={(() => {
                                         const val = word_obj[att];
                                         if (typeof val === 'string') return val;
                                         if (val && typeof val === 'object' && 'value' in val) return (val as any).value;
                                         return '';
                                     })()}
-                                    styles={{ label: { color: '#e5e5e5', marginBottom: '4px' } }}
                                 />
                             </div>
                         )
                     }
+                    // Attributes deleted in this dialog disappear until it is reopened.
+                    if (!editingCurrentWordObj || !(att in editingCurrentWordObj)) {
+                        return null
+                    }
                     return (
-                        <div key={`editAtt${index}`}>
-                            <Group justify="space-between" mb={4}>
-                                <Title order={6} c="gray.3" size="sm" style={{ fontWeight: 700 }}>{capitalize(att)}</Title>
+                        <div key={`editAtt-${att}`} data-edit-word-row>
+                            <Group align="flex-end" gap="xs" wrap="nowrap">
+                                <Textarea
+                                    label={capitalize(att)}
+                                    className={classes.editField}
+                                    autosize
+                                    minRows={1}
+                                    defaultValue={(() => {
+                                        const val = word_obj[att];
+                                        if (typeof val === 'string') return val;
+                                        if (val && typeof val === 'object' && 'value' in val) return (val as any).value;
+                                        return '';
+                                    })()}
+                                    onChange={(e) => {
+                                        const value = e.currentTarget.value;
+                                        setEditingCurrentWordObj((prev) => ({ ...prev, [att]: value }));
+                                    }}
+                                />
                                 <ActionIcon
-                                    size="sm"
+                                    size="xl"
                                     color="red"
                                     variant="subtle"
                                     onClick={() => deleteAtt(att)}
-                                    aria-label="Delete attribute"
+                                    aria-label={`Delete ${att}`}
                                 >
-                                    <FaTrash size={12} />
+                                    <FaTrash size={16} aria-hidden="true" />
                                 </ActionIcon>
                             </Group>
-                            <Textarea
-                                defaultValue={(() => {
-                                    const val = word_obj[att];
-                                    if (typeof val === 'string') return val;
-                                    if (val && typeof val === 'object' && 'value' in val) return (val as any).value;
-                                    return '';
-                                })()}
-                                onChange={((e) => setTimeout(() => setEditingCurrentWordObj({
-                                    ...editingCurrentWordObj,
-                                    [att]: e.target.value
-                                }), 5))}
-                            />
                         </div>
                     )
                 })}
-            </Stack>
+            </>
         )
     }
 
@@ -412,7 +427,7 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                                 <Title order={1} className={classes.docTitle}>{chosenDoc}</Title>
                                 <Menu shadow="md" width={200} position="bottom-end">
                                     <Menu.Target>
-                                        <ActionIcon variant="subtle" color="gray" aria-label="Story options">
+                                        <ActionIcon variant="subtle" color="gray" size="xl" aria-label="Story options">
                                             <FaEllipsisH size={16} />
                                         </ActionIcon>
                                     </Menu.Target>
@@ -454,7 +469,7 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                             processedContent.map((row, mapIndex) => {
                                 if (row.isBlock) {
                                     return (
-                                        <Alert variant="light" color="gray" icon={<IoInformationCircle />} key={`alert-${mapIndex}`} my="md" className={classes.informational}>
+                                        <Alert variant="light" color="clay" icon={<IoInformationCircle />} key={`alert-${mapIndex}`} my="md" className={classes.informational}>
                                             <Stack gap="sm">
                                                 {row.blocks.map((blockText: string, bIndex: number) => (
                                                     <Text key={bIndex}>{blockText.replace("```", "")}</Text>
@@ -494,7 +509,15 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                                                                         <div className='numuknowpopupcontent' style={{ maxHeight: '300px', overflowY: 'auto' }}>
                                                                             {
                                                                                 isAdmin &&
-                                                                                <FaRegEdit className='adminEditWordAtts' style={{ cursor: 'pointer', float: 'right', marginBottom: '5px' }} onClick={((e) => editWord(ind_word, index, wordindex))} />
+                                                                                <ActionIcon
+                                                                                    variant="subtle"
+                                                                                    size="xl"
+                                                                                    aria-label="Edit word"
+                                                                                    className={classes.editWordButton}
+                                                                                    onClick={() => editWord(ind_word, index, wordindex)}
+                                                                                >
+                                                                                    <FaRegEdit size={16} aria-hidden="true" />
+                                                                                </ActionIcon>
                                                                             }
                                                                             {getWordAtts(ind_word)}
                                                                         </div>
@@ -542,22 +565,24 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                             })
                         }
 
-                        <Modal opened={opened} onClose={close} title="Edit Word" centered>
+                        <Modal opened={opened} onClose={close} title="Edit Word" centered closeButtonProps={{ size: 'xl', 'aria-label': 'Close' }}>
                             <form id='editWordForm' onSubmit={((e) => closeModal(e))}>
-                                <Stack gap="md">
-                                    {editWordDetails && editWordAtts(editWordDetails)}
-                                    <>{newAttributes.map((newAtt, index) => {
-                                        return (<NewAtt key={index} editingCurrentWordObj={editingCurrentWordObj} setEditingCurrentWordObj={setEditingCurrentWordObj} deleteAtt={deleteAtt} currentIndex={index} newAtt={newAtt} newAttributes={newAttributes} setNewAttributes={setNewAttributes} />)
-                                    })}</>
+                                <Stack gap="lg">
+                                    <Stack gap="md" data-edit-word-rows>
+                                        {editWordDetails && editWordAtts(editWordDetails)}
+                                        {newAttributes.map((newAtt, index) => {
+                                            return (<NewAtt key={index} editingCurrentWordObj={editingCurrentWordObj} setEditingCurrentWordObj={setEditingCurrentWordObj} deleteAtt={deleteAtt} currentIndex={index} newAtt={newAtt} newAttributes={newAttributes} setNewAttributes={setNewAttributes} />)
+                                        })}
+                                    </Stack>
 
-                                    <Group grow mt="md">
-                                        <Button variant="default" onClick={((e) => { addAnAttribute() })}>
-                                            Add Attribute
+                                    <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="sm">
+                                        <Button variant="default" size="lg" onClick={() => addAnAttribute()}>
+                                            Add attribute
                                         </Button>
-                                        <Button loading={editWordLoading} color="dark" type='submit'>
-                                            Confirm
+                                        <Button loading={editWordLoading} size="lg" type='submit'>
+                                            Save
                                         </Button>
-                                    </Group>
+                                    </SimpleGrid>
                                 </Stack>
                             </form>
                         </Modal>
@@ -566,7 +591,7 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                 {
                     docContent && docContent.length === 0 && docLoading === 'notloading' &&
                     <div>
-                        <div className={classes.docTitle}>Uh-Oh!</div>
+                        <Title order={1} className={classes.docTitle}>Uh-oh!</Title>
                         <p className={classes.docNotFound}>We couldn&apos;t find that story.</p>
                     </div>
                 }
@@ -600,12 +625,13 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
 
 
     return (
-        <Box className={`${classes.chosenDoc} ${docIsSelected === 'docisselected' ? classes.visibleOnMobile : ''}`}>
-            <IoIosArrowRoundBack onClick={() => { selectDoc("") }} id='backtodocs' className={classes.backToDocs} />
-            {/* Note: back button styling is now in CSS module */}
+        <Box className={`${classes.chosenDoc} ${docIsSelected === 'docisselected' ? classes.visibleOnMobile : ''}`} data-stories-reader>
+            <UnstyledButton onClick={() => { selectDoc("") }} id='backtodocs' className={classes.backToDocs} aria-label="Back to stories">
+                <IoIosArrowRoundBack aria-hidden="true" />
+            </UnstyledButton>
 
             {docLoading !== 'notloading' && (
-                <div className={classes.documentLoader}><Loader size='xl' /></div>
+                <Loading variant="fill" label="Loading story" />
             )}
 
             <ScrollArea className={classes.documentContent} type="auto" viewportRef={(ref) => {

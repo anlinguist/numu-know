@@ -8,6 +8,16 @@
     src: url('/assets/google_fonts.woff2');
 }
 
+/* App-wide design tokens. The accent is the theme's clay palette (theme.ts). */
+:root {
+    --app-header-height: 4.5rem;
+    --app-accent: var(--mantine-color-clay-7);
+}
+
+[data-mantine-color-scheme='dark'] {
+    --app-accent: var(--mantine-color-clay-4);
+}
+
 * {
     box-sizing: border-box;
     -moz-box-sizing: border-box;
@@ -26,13 +36,23 @@ body {
 
 #root,
 body {
-    width: 100vw;
+    /* 100% rather than 100vw, so a vertical scrollbar can't cause sideways scrolling */
+    width: 100%;
     height: 100vh;
     height: 100dvh;
 }
 
 #site-title {
-    font-size: 2rem;
-    font-weight: 600;
+    font-size: clamp(1.5rem, 5vw, 1.875rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
     color: inherit;
+}
+
+/* Visible keyboard focus for plain links and buttons; Mantine components bring their own. */
+a:focus-visible,
+button:focus-visible,
+[role='button']:focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
 }

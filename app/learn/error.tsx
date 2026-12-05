@@ -16,17 +16,16 @@ export default function Error({
   }, [error]);
 
   return (
-    <Container size="sm" py="xl">
+    <Container size="sm" py="xl" component="main">
       <Stack gap="lg" align="center">
         <Title order={1}>Error loading content</Title>
         <Text size="lg" c="dimmed" ta="center">
           {error.message || 'Unable to load learning content. Please try again.'}
         </Text>
         <Button
-          size="md"
+          size="lg"
           onClick={reset}
           variant="filled"
-          color="dark"
         >
           Try again
         </Button>

@@ -1,4 +1,3 @@
-import { Container, Group } from '@mantine/core';
 import classes from './Header.module.css';
 import MainLogo from "@/components/Logo/main_logo";
 import NavBar from "@/components/Navigation/NavBar";
@@ -10,7 +9,7 @@ interface HeaderProps {
 function Header({ openLoginModal }: HeaderProps) {
     return (
         <header className={classes.headerContainer}>
-            <MainLogo />
+            <MainLogo className={classes.brand} />
             <NavBar openLoginModal={openLoginModal} />
         </header>
     );
