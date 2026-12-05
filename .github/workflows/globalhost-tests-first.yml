@@ -63,7 +63,7 @@ jobs:
           corepack enable
           echo "path=$PATH" >> "$GITHUB_OUTPUT"
       - id: check
-        uses: anlinguist/globalhost/packages/action@9dec09d4049325e14d6bb9fe90349251d8135dc4 # globalhost main (#148)
+        uses: anlinguist/globalhost/packages/action@37478e1863605b964b6cea1626d8118d628d64d0 # globalhost main (#148)
         # A finding exits non-zero; the report job turns it into a neutral check, so this job doesn't go red.
         continue-on-error: true
         with:
@@ -90,7 +90,7 @@ jobs:
     permissions:
       checks: write # post globalhost/tests-first on the head; no checkout, no PR code
     steps:
-      - uses: anlinguist/globalhost/packages/action@9dec09d4049325e14d6bb9fe90349251d8135dc4 # globalhost main (#148)
+      - uses: anlinguist/globalhost/packages/action@37478e1863605b964b6cea1626d8118d628d64d0 # globalhost main (#148)
         with:
           step: tests-first-report
         env:
