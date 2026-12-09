@@ -235,6 +235,11 @@
     background-color: var(--mantine-color-clay-light);
 }
 
+.storyWord:focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+}
+
 .storyWord:first-child {
     margin-left: unset;
 }

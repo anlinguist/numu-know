@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-    HoverCard,
     Modal,
     Button,
     Textarea,
@@ -32,6 +31,7 @@ import { FaRegEdit, FaTrash, FaEllipsisH } from 'react-icons/fa';
 import { doc, setDoc, updateDoc, arrayRemove, arrayUnion, deleteDoc } from "firebase/firestore";
 import { fbfsdb } from '@/lib/firebase';
 import NewAtt from './NewAtt';
+import GlossedWord from './GlossedWord';
 import Creator from './Creator';
 import app from '@/lib/firebase';
 import AudioPlayer from 'react-h5-audio-player';
@@ -499,13 +499,13 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                                                             }
 
                                                             return (
-                                                                <HoverCard key={index.toString() + wordindex.toString()} width={300} position="top" withArrow arrowSize={12} shadow="md" offset={-5}>
-                                                                    <HoverCard.Target>
-                                                                        <span style={{ cursor: 'pointer' }} className={`${classes.storyWord} ${isHighlighted ? classes.storyWordHighlighted : ''}`}>
-                                                                            {typeof ind_word['word'] === 'string' ? ind_word['word'] : (ind_word['word'] as any)?.value}
-                                                                        </span>
-                                                                    </HoverCard.Target>
-                                                                    <HoverCard.Dropdown className='numuknowpopup'>
+                                                                <GlossedWord
+                                                                    key={index.toString() + wordindex.toString()}
+                                                                    style={{ cursor: 'pointer' }}
+                                                                    className={`${classes.storyWord} ${isHighlighted ? classes.storyWordHighlighted : ''}`}
+                                                                    dropdownClassName='numuknowpopup'
+                                                                    word={typeof ind_word['word'] === 'string' ? ind_word['word'] : (ind_word['word'] as any)?.value}
+                                                                >
                                                                         <div className='numuknowpopupcontent' style={{ maxHeight: '300px', overflowY: 'auto' }}>
                                                                             {
                                                                                 isAdmin &&
@@ -521,8 +521,7 @@ function ChosenDoc({ isAdmin, user, highlights, docIsSelected, setHighlights, ge
                                                                             }
                                                                             {getWordAtts(ind_word)}
                                                                         </div>
-                                                                    </HoverCard.Dropdown>
-                                                                </HoverCard>
+                                                                </GlossedWord>
                                                             )
                                                         }
                                                         else if (ind_word['punctuation']) {

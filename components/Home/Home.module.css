@@ -131,6 +131,12 @@
     text-decoration-color: var(--app-accent);
 }
 
+.storyword:focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
 .storyword:first-child {
     margin-left: unset;
 }
