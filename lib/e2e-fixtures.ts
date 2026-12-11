@@ -10,11 +10,12 @@
 // Production never sets NUMU_E2E_FIXTURES, so the cookie is ignored there.
 import { cookies } from 'next/headers';
 import { STORIES } from '@/seed/fixtures.mjs';
+import { storyAudioBucket, storyAudioUrl } from '@/lib/story-audio';
 import type { StoriesFixture, StoryContent } from '@/types/story';
 
 export const E2E_ADMIN_COOKIE = 'numu-e2e-admin';
 
-type SeedStory = { title: string; data: StoryContent };
+type SeedStory = { title: string; data: StoryContent; audio?: unknown };
 
 export async function storiesFixture(): Promise<StoriesFixture | null> {
     if (process.env.NUMU_E2E_FIXTURES !== '1') return null;
@@ -24,7 +25,15 @@ export async function storiesFixture(): Promise<StoriesFixture | null> {
     const live = STORIES.live as SeedStory[];
     const drafts = STORIES.drafts as SeedStory[];
     const stories: StoriesFixture['stories'] = {};
-    for (const s of live) stories[s.title] = { status: 'live', data: s.data };
+    // Seed stories with audio get their Storage URL, so the page shows the player (tests answer the URL themselves).
+    const bucket = storyAudioBucket({
+        FIREBASE_STORAGE_BUCKET: process.env.FIREBASE_STORAGE_BUCKET,
+        NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+    });
+    for (const s of live) {
+        stories[s.title] = { status: 'live', data: s.data };
+        if (s.audio && bucket) stories[s.title].audioUrl = storyAudioUrl(bucket, s.title);
+    }
     for (const s of drafts) stories[s.title] = { status: 'draft', data: s.data };
 
     return {
