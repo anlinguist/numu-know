@@ -14,6 +14,35 @@ import { useRouter, usePathname } from 'next/navigation';
 
 import AudioPlayer from 'react-h5-audio-player';
 import 'react-h5-audio-player/lib/styles.css';
+import {
+    IconPlayerPlayFilled,
+    IconPlayerPauseFilled,
+    IconRewindBackward5,
+    IconRewindForward5,
+    IconPlayerSkipBackFilled,
+    IconPlayerSkipForwardFilled,
+    IconRepeat,
+    IconRepeatOff,
+    IconVolume,
+    IconVolume3,
+} from '@tabler/icons-react';
+
+// The player's default icons are fetched at runtime from the Iconify API, which the CSP blocks, leaving the
+// buttons blank. Bundle every icon instead: any key left out falls back to Iconify. Sized by the player's CSS
+// (font-size on each button); the buttons carry their own aria-labels.
+const iconProps = { size: '1em', 'aria-hidden': true } as const;
+const PLAYER_ICONS = {
+    play: <IconPlayerPlayFilled {...iconProps} />,
+    pause: <IconPlayerPauseFilled {...iconProps} />,
+    rewind: <IconRewindBackward5 {...iconProps} />,
+    forward: <IconRewindForward5 {...iconProps} />,
+    previous: <IconPlayerSkipBackFilled {...iconProps} />,
+    next: <IconPlayerSkipForwardFilled {...iconProps} />,
+    loop: <IconRepeat {...iconProps} />,
+    loopOff: <IconRepeatOff {...iconProps} />,
+    volume: <IconVolume {...iconProps} />,
+    volumeMute: <IconVolume3 {...iconProps} />,
+};
 
 type MetadataSetters = {
     setDocumentList: (documents: string[]) => void;
@@ -160,6 +189,7 @@ export default function StoriesShell({ children, fixture = null }: { children: R
                         <AudioPlayer
                             autoPlay
                             src={audioUrl}
+                            customIcons={PLAYER_ICONS}
                             style={{ boxShadow: 'none', background: 'var(--mantine-color-body)' }}
                         // Custom style to blend in or stick out?
                         // Default styles for h5-audio-player usually have white bg.
