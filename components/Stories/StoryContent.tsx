@@ -78,12 +78,12 @@ export default function StoryContentWrapper() {
         }
 
         if (fixture) {
-            // Browser-test fixtures (lib/e2e-fixtures.ts): no Firestore, no audio.
+            // Browser-test fixtures (lib/e2e-fixtures.ts): no Firestore; audio only for seed stories that have it.
             const story = fixture.stories[chosendoc];
             setDocContent(story ? story.data : []);
             setStoryStatus(story ? story.status : '');
-            setAudioUrl(null);
-            setAudioVisible(false);
+            setAudioUrl(story?.audioUrl ?? null);
+            setAudioVisible(!!story?.audioUrl);
             loadedDocRef.current = chosendoc;
             setDocLoading('notloading');
             return;

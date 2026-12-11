@@ -166,5 +166,6 @@ export interface StoriesFixture {
   isAdmin: boolean;
   documentList: string[];
   draftsList: string[];
-  stories: Record<string, { status: 'live' | 'draft'; data: StoryContent }>;
+  /** audioUrl: the story's Storage audio URL, for seed stories that have audio. */
+  stories: Record<string, { status: 'live' | 'draft'; data: StoryContent; audioUrl?: string }>;
 }
