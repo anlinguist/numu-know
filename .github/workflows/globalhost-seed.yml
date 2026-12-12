@@ -1,5 +1,6 @@
-# globalhost dev seed (anlinguist/globalhost ADR-0036). Keeps numu-know-dev's data equal to seed/fixtures.mjs, so
-# every PR preview has the fixtures: on each push to main that changes `seed/**` (or this file), and when run by hand.
+# globalhost dev seed (anlinguist/globalhost ADR-0036). Writes seed/fixtures.mjs into numu-know-dev (upserts only:
+# nothing is deleted), so PR previews have the fixtures: on each push to main that changes `seed/**` (or this file),
+# and when run by hand.
 # seed/seed-dev.mjs refuses any project that doesn't end in -dev, and only writes the default -dev bucket.
 #
 # This file only gets credentials when it runs from main: the factory's WIF provider `numu-know-seed` accepts tokens
@@ -20,14 +21,15 @@ on:
 
 permissions: {}
 
-# One seed at a time; a newer push waits for the running one instead of racing it.
-concurrency:
-  group: globalhost-seed
-  cancel-in-progress: false
-
 jobs:
   seed:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    # One seed at a time: a newer run waits for the running one (only the newest waiting run is kept, and it seeds the
+    # newest main). Job-level, not workflow-level: workflow-level concurrency applies when a run is queued, before the
+    # `if` above, so a skipped run (a manual run on another branch) could replace a waiting main run.
+    concurrency:
+      group: globalhost-seed
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -44,7 +46,8 @@ jobs:
         with:
           node-version: 24.23.0 # matches the Dockerfile's pinned node:24.23.0-alpine
           package-manager-cache: false
-      # Before the credentials exist, and without install scripts: dependencies run no code at install time.
+      # Without install scripts, so no dependency code runs in a step that could mint the token; and before the auth
+      # step writes a credentials file.
       - name: install
         run: npm ci --ignore-scripts
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0

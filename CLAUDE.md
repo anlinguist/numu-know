@@ -14,7 +14,7 @@ npm run lint
 npm run build          # production build; needs the NEXT_PUBLIC_FIREBASE_* values (factory.yaml previewEnv)
 npx playwright test    # smoke test against the production build (e2e/)
 npm test               # unit tests (node --test)
-npm run seed:dev       # seed the dev Firebase project from seed/fixtures.mjs (CI does this on merge; see Previews)
+npm run seed:dev       # seed the dev Firebase project from seed/fixtures.mjs (CI does this on merges that change seed/**; see Previews)
 ```
 
 CI (`.github/workflows/globalhost-ci.yml`) runs the same steps. The required `globalhost-ci` check must pass before merge.
