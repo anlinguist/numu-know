@@ -1,4 +1,5 @@
-// `npm run seed:dev`: write the fixtures in seed/fixtures.mjs to the dev Firebase project (globalhost P1-10).
+// `npm run seed:dev`: write the fixtures in seed/fixtures.mjs to the dev Firebase project (globalhost P1-10). Runs
+// by itself on each push to main that changes seed/** (globalhost-seed.yml); by hand only for test users.
 // Idempotent: fixed document ids, set() rather than add(), and test users matched by email.
 // Refuses any project id that doesn't end in "-dev", and reads nothing from Firestore: every document it writes
 // comes from the fixtures file (seed/seed.test.mjs checks both).
@@ -8,10 +9,11 @@
 // with the dev project's other default bucket name (<project>.appspot.com).
 //
 // Auth: Application Default Credentials (`gcloud auth application-default login`) for an account with access to
-// the dev project. Env: SEED_PROJECT (default numu-know-dev); optional SEED_ADMIN_PASSWORD / SEED_READER_PASSWORD
+// the dev project. CI (.github/workflows/globalhost-seed.yml) runs it on main with workload identity federation and
+// --skip-users (see withoutExternalAccountFile). Env: SEED_PROJECT (default numu-know-dev); optional SEED_ADMIN_PASSWORD / SEED_READER_PASSWORD
 // to set test users' passwords (users are created without one otherwise). --dry-run prints the plan only;
 // --skip-users seeds Firestore only (Firebase Auth must be enabled in the project before users can be created).
-import { realpathSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { STORIES, TEST_USERS, YT_VIDEOS, toneWav } from './fixtures.mjs';
 
@@ -52,6 +54,34 @@ export function plan() {
   return writes;
 }
 
+/** Whether GOOGLE_APPLICATION_CREDENTIALS names a workload identity federation file (what CI's WIF login writes). */
+export function isExternalAccountFile(path) {
+  if (!path) return false;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')).type === 'external_account';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * firebase-admin 11 refuses an `external_account` credentials file when the app is created. Firestore and Storage
+ * read the file themselves, on their first request, through google-auth-library, which supports it. Only Firebase
+ * Auth uses firebase-admin's own credential, so with such a file the seed needs --skip-users, and the file is hidden
+ * from firebase-admin while the app is created.
+ */
+export function withoutExternalAccountFile(skipUsers, create) {
+  const file = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (!isExternalAccountFile(file)) return create();
+  if (!skipUsers) throw new Error('with workload identity federation credentials, run with --skip-users');
+  delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  try {
+    return create();
+  } finally {
+    process.env.GOOGLE_APPLICATION_CREDENTIALS = file;
+  }
+}
+
 async function main() {
   const projectId = process.env.SEED_PROJECT || 'numu-know-dev';
   assertDevProject(projectId);
@@ -73,7 +103,7 @@ async function main() {
   const { getFirestore, FieldValue } = await import('firebase-admin/firestore');
   const { getAuth } = await import('firebase-admin/auth');
   const { getStorage } = await import('firebase-admin/storage');
-  const app = initializeApp({ projectId }, 'seed');
+  const app = withoutExternalAccountFile(skipUsers, () => initializeApp({ projectId }, 'seed'));
   const db = getFirestore(app);
   const auth = getAuth(app);
 

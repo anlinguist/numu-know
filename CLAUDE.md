@@ -14,7 +14,7 @@ npm run lint
 npm run build          # production build; needs the NEXT_PUBLIC_FIREBASE_* values (factory.yaml previewEnv)
 npx playwright test    # smoke test against the production build (e2e/)
 npm test               # unit tests (node --test)
-npm run seed:dev       # seed the dev Firebase project from seed/fixtures.mjs (see below)
+npm run seed:dev       # seed the dev Firebase project from seed/fixtures.mjs (CI does this on merge; see Previews)
 ```
 
 CI (`.github/workflows/globalhost-ci.yml`) runs the same steps. The required `globalhost-ci` check must pass before merge.
@@ -45,3 +45,5 @@ cloudbuild.yaml, Dockerfile   production build and deploy (Cloud Build → Cloud
 ## Previews
 
 Each PR into `main` by the owner or the factory bot gets `https://numu-know-web-pr-<n>.globalhost.ai` (behind Cloudflare Access, dev data from `numu-know-dev`) and a comment with desktop and mobile screenshots of `factory.yaml`'s `routes`. `globalhost-preview-build.yml` builds with no credentials; `globalhost-preview.yml` deploys from `main` only. Closing the PR tears the preview down.
+
+Previews read `numu-know-dev`, which `globalhost-seed.yml` reseeds from `seed/fixtures.mjs` (Firestore and the audio files in its Storage bucket) on each push to `main` that changes `seed/**`, or when run by hand from the Actions tab. So a fixture a PR adds reaches previews once that PR merges, not in its own preview. The workflow skips Firebase Auth: test users are still created with a manual `npm run seed:dev`.
