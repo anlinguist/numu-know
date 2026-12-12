@@ -22,7 +22,8 @@ parts:
     config:
       routes: ["/", "/dictionary", "/learn", "/store"]
       # The dev Firebase project's web config (public by design; it ships in the site's JavaScript). CI, agent
-      # runs and previews build with it, so they never touch production. Seed data: `npm run seed:dev`.
+      # runs and previews build with it, so they never touch production. Seed data: seed/fixtures.mjs, written to
+      # numu-know-dev by .github/workflows/globalhost-seed.yml on each push to main that changes seed/**.
       previewEnv:
         NEXT_PUBLIC_FIREBASE_API_KEY: AIzaSyCYwlIwoUS_r2mLjaH0qn-sl41ekgX0Jb4
         NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: numu-know-dev.firebaseapp.com
@@ -49,5 +50,5 @@ limits:
   dailyUsd: 30
 
 guardrails:
-  loadBearing: ["proxy.ts", "lib/firebase*", "cloudbuild.yaml", "Dockerfile", "firestore.rules", "seed/seed-dev.mjs", ".github/preview-tools/**"]
+  loadBearing: ["proxy.ts", "lib/firebase*", "cloudbuild.yaml", "Dockerfile", "firestore.rules", "seed/seed-dev.mjs", ".github/workflows/globalhost-seed.yml", ".github/preview-tools/**"]
   immutable: []
