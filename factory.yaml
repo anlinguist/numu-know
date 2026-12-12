@@ -50,5 +50,5 @@ limits:
   dailyUsd: 30
 
 guardrails:
-  loadBearing: ["proxy.ts", "lib/firebase*", "cloudbuild.yaml", "Dockerfile", "firestore.rules", "seed/seed-dev.mjs", ".github/workflows/globalhost-seed.yml",".github/preview-tools/**"]
+  loadBearing: ["proxy.ts", "lib/firebase*", "cloudbuild.yaml", "Dockerfile", "firestore.rules", "seed/seed-dev.mjs", ".github/workflows/globalhost-seed.yml", ".github/preview-tools/**"]
   immutable: []
