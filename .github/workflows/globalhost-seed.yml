@@ -1,0 +1,60 @@
+# globalhost dev seed (anlinguist/globalhost ADR-0036). Writes seed/fixtures.mjs into numu-know-dev (upserts only:
+# nothing is deleted), so PR previews have the fixtures: on each push to main that changes `seed/**` (or this file),
+# and when run by hand.
+# seed/seed-dev.mjs refuses any project that doesn't end in -dev, and only writes the default -dev bucket.
+#
+# This file only gets credentials when it runs from main: the factory's WIF provider `numu-know-seed` accepts tokens
+# only from main's copy of it, on `push` or `workflow_dispatch`. The identity, `numu-know-dev-seeder`, can write
+# numu-know-dev's Firestore and objects in its default Storage bucket, nothing else: no Firebase Auth (the seed runs
+# with --skip-users, so test users stay a manual `npm run seed:dev`) and nothing on prod.
+# Repo variables (identifiers, not secrets): GLOBALHOST_SEED_WIF_PROVIDER, GLOBALHOST_SEED_SA.
+name: globalhost-seed
+
+on:
+  push:
+    # The job-level check below is the real guard.
+    branches: [main]
+    paths:
+      - "seed/**"
+      - ".github/workflows/globalhost-seed.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  seed:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    # One seed at a time: a newer run waits for the running one (only the newest waiting run is kept, and it seeds the
+    # newest main). Job-level, not workflow-level: workflow-level concurrency applies when a run is queued, before the
+    # `if` above, so a skipped run (a manual run on another branch) could replace a waiting main run.
+    concurrency:
+      group: globalhost-seed
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # WIF: the dev seeder identity
+    env:
+      SEED_PROJECT: numu-know-dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No dependency cache: nothing a PR run wrote can reach a job with credentials.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.23.0 # matches the Dockerfile's pinned node:24.23.0-alpine
+          package-manager-cache: false
+      # Without install scripts, so no dependency code runs in a step that could mint the token; and before the auth
+      # step writes a credentials file.
+      - name: install
+        run: npm ci --ignore-scripts
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          # Otherwise GOOGLE_CLOUD_PROJECT and the like name the factory project (the service account's home).
+          project_id: numu-know-dev
+          workload_identity_provider: ${{ vars.GLOBALHOST_SEED_WIF_PROVIDER }}
+          service_account: ${{ vars.GLOBALHOST_SEED_SA }}
+      - name: seed
+        run: npm run seed:dev -- --skip-users
