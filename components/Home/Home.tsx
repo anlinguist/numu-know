@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import josue_pic from '@/assets/josue_wrpt_shirt.jpeg';
 import welcomeData from '@/assets/welcome.json';
 import {
-    HoverCard,
     Stack,
     Container,
     Title,
@@ -16,6 +15,7 @@ import {
 import parse from 'html-react-parser';
 import { sanitizeHTML } from '@/lib/sanitize';
 import classes from './Home.module.css';
+import GlossedWord from '@/components/Stories/GlossedWord';
 
 import type { BlogPost, Word, WelcomeContent } from '@/types/story';
 
@@ -134,14 +134,9 @@ function Home({ blogPosts }: HomeProps): React.JSX.Element {
 
                                                                 if (wordText) {
                                                                     return (
-                                                                        <HoverCard key={index.toString() + wordindex.toString()} width={300} position="top" withArrow arrowSize={12} shadow="md" offset={-5}>
-                                                                            <HoverCard.Target>
-                                                                                <span className={classes.storyword}>{wordText}</span>
-                                                                            </HoverCard.Target>
-                                                                            <HoverCard.Dropdown>
-                                                                                {getWordAtts(ind_word)}
-                                                                            </HoverCard.Dropdown>
-                                                                        </HoverCard>
+                                                                        <GlossedWord key={index.toString() + wordindex.toString()} className={classes.storyword} word={wordText}>
+                                                                            {getWordAtts(ind_word)}
+                                                                        </GlossedWord>
                                                                     );
                                                                 }
                                                                 else if (punctText) {

@@ -112,7 +112,7 @@ test.describe("home page", () => {
   test("hovering an interlinear word shows its gloss", async ({ page }) => {
     await page.goto("/");
     await page.getByText("Haoo", { exact: true }).hover();
-    const dropdown = page.locator(".mantine-HoverCard-dropdown");
+    const dropdown = page.getByRole("tooltip");
     await expect(dropdown).toBeVisible();
     await expect(dropdown.getByText("how", { exact: true })).toBeVisible();
   });
